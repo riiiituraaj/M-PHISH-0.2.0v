@@ -1,0 +1,29 @@
+npm notice run m-phish-extension@0.3.0 test
+npm notice run node tests/run.cjs
+✔ origin-only redaction removes paths, queries, fragments and rejects credentials (1.6238ms)
+✔ backend accepts exact HTTPS origins and localhost development only (0.3749ms)
+✔ unknown local check never certifies safety or returns probability (0.3382ms)
+✔ observations allow categories and redacted origins, never values or arbitrary fields (0.3045ms)
+✔ action details strip credential values and unknown properties (0.2596ms)
+✔ HTML escaping prevents attribute and text injection (0.2696ms)
+✔ exclusions match exact origins, expire and never suffix-match (0.3043ms)
+✔ callback checks exact redirect, state and unambiguous one-use code (0.6982ms)
+✔ paused protection blocks interaction requests and outbound traffic (13.087ms)
+✔ local mode never contacts service and remains partial (11.9798ms)
+✔ broker rejects wrong sender, frame, document and URL relationship (9.4746ms)
+✔ network failure explicitly reports unavailable without safety assertion (11.0431ms)
+✔ payloads contain only allowed observations and redacted origins (10.2774ms)
+✔ unknown interaction action never becomes an arbitrary network relay (8.7489ms)
+✔ a worker restart keeps session data and still checks the current document (10.7424ms)
+✔ expired session cannot send observations (9.2446ms)
+✔ late responses after a document change are stale (12.5323ms)
+✔ lost browser session restores local review before startup cleanup (11.4925ms)
+✔ a different configured service never inherits cloud checks (9.6397ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 283.4156

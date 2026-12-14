@@ -1,0 +1,47 @@
+{
+  "rows": 235795,
+  "conflicts": 58,
+  "unique": 219036,
+  "source_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+  "previous_split_sha256": "ab4e726f63ddbc484b366569829b0be2d1234f16a9021698ae9e3af003893daa",
+  "seed": 42,
+  "registered_groups": 197650,
+  "group_overlap": 0,
+  "page_fields": [
+    "LineOfCode",
+    "LargestLineLength",
+    "HasTitle",
+    "HasFavicon",
+    "HasDescription",
+    "NoOfiFrame",
+    "HasSubmitButton",
+    "HasHiddenFields",
+    "HasPasswordField",
+    "NoOfImage",
+    "NoOfCSS",
+    "NoOfJS",
+    "NoOfSelfRef",
+    "NoOfEmptyRef",
+    "NoOfExternalRef"
+  ],
+  "split_sizes": {
+    "train": 121257,
+    "calibration": 33185,
+    "validation": 31212,
+    "test": 33382
+  },
+  "new_test_groups_rows": 27521,
+  "old_test_rows": 3049,
+  "partition_sha256": {
+    "train": "9c0021385ea05c306729a8725713719b9dab0881c01ca5e29c18e5872e8a3223",
+    "calibration": "444346bc934e13f6dc503b50ea81bb76cb6804e0144bae271dc5d924e03985e3",
+    "validation": "5c914b37e117530a92f5d8bf40efb38fdda0b2f46329578a7d8a70a26ae238eb",
+    "test": "4a2a029fd37a52d8c08e5ed9ef2927b679e8525afbf74b98be19eb171fce1655"
+  },
+  "file_sha256": {
+    "train": "08db1ee4bc125ae6eb9d9c0f333f20ea29258eb5e5013700b1ecc851d8b3574a",
+    "calibration": "105dd1963058b2e72c02c2fffc4658c7415ff8da1aeedebe1b299c6900dbec85",
+    "validation": "291430710caf3ad457c631bd2900b8670583767cfd86a57c2122a14a95cb336d",
+    "test": "5cefad1bffe29f2e35d6589df991a58945787b5d4f81ea18b8c86e96b6a267a8"
+  }
+}

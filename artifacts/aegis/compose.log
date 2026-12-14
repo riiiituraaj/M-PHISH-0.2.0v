@@ -1,0 +1,207 @@
+ Image aegis040test-web Building 
+ Image aegis040test-migrate Building 
+ Image aegis040test-api Building 
+ Image aegis040test-dispatcher Building 
+ Image aegis040test-worker Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.51kB done
+#1 DONE 0.0s
+
+#2 [dispatcher internal] load build definition from Dockerfile
+#2 transferring dockerfile: 843B 0.0s done
+#2 DONE 0.0s
+
+#3 [web internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.36kB done
+#3 DONE 0.1s
+
+#4 [migrate internal] load metadata for docker.io/library/python:3.12-slim
+#4 ...
+
+#5 [auth] library/node:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#6 [auth] library/python:pull token for registry-1.docker.io
+#6 DONE 0.0s
+
+#7 [web internal] load metadata for docker.io/library/node:22-bookworm-slim
+#7 ...
+
+#4 [migrate internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 2.6s
+
+#8 [dispatcher internal] load .dockerignore
+#8 transferring context: 188B done
+#8 DONE 0.0s
+
+#9 [migrate build 1/4] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#9 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#9 DONE 0.0s
+
+#10 [dispatcher internal] load build context
+#10 transferring context: 244.28kB 0.0s done
+#10 DONE 0.0s
+
+#11 [migrate build 4/4] RUN python -m pip install --no-cache-dir --prefix=/install -r requirements.lock
+#11 CACHED
+
+#12 [migrate stage-1 2/6] RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/* && useradd --create-home --uid 10001 appuser
+#12 CACHED
+
+#13 [migrate stage-1 3/6] WORKDIR /app
+#13 CACHED
+
+#14 [migrate build 2/4] WORKDIR /build
+#14 CACHED
+
+#15 [migrate build 3/4] COPY backend/requirements.lock .
+#15 CACHED
+
+#16 [migrate stage-1 4/6] COPY --from=build /install /usr/local
+#16 CACHED
+
+#17 [api stage-1 5/6] COPY backend ./backend
+#17 DONE 0.1s
+
+#18 [migrate stage-1 6/6] COPY data/samples ./data/samples
+#18 DONE 0.1s
+
+#19 [dispatcher] exporting to image
+#19 exporting layers
+#19 exporting layers 0.2s done
+#19 exporting manifest sha256:9feeb77987b775c3f605b32afc44e5dbacc80426faccf55a9d7038f695433284 0.0s done
+#19 exporting config sha256:aeb89ba713bd5002dd42d0452f6ce9fbd20d486deb898f68848822496a34b091 0.1s done
+#19 exporting attestation manifest sha256:5e52fa3922cec003390697d27d89eb90f121627aa3d7b9f342a8a4e8a76568d8 0.1s done
+#19 exporting manifest list sha256:11f48c8d3365d3270d29aa032866d8a599cf7c0e902fbd49cd1c15ea6d1d6c1e
+#19 exporting manifest list sha256:11f48c8d3365d3270d29aa032866d8a599cf7c0e902fbd49cd1c15ea6d1d6c1e 0.1s done
+#19 naming to docker.io/library/aegis040test-dispatcher:latest 0.0s done
+#19 unpacking to docker.io/library/aegis040test-dispatcher:latest
+#19 unpacking to docker.io/library/aegis040test-dispatcher:latest 0.1s done
+#19 DONE 0.7s
+
+#20 [worker] exporting to image
+#20 exporting layers 0.2s done
+#20 exporting manifest sha256:2fa94019454be889c9e6592cf87ae2fc0af8d948c3f16cc10b46219f80fd647f 0.1s done
+#20 exporting config sha256:eef8ef767238579c6115b5ded2c9514df6f3ba9e268de4f3bd24421f1e8faf8f 0.1s done
+#20 exporting attestation manifest sha256:2caaa5e8f3ee64694949027e3ce1d4bf9db4c61baa41d02af2e53bbd6e7de544 0.1s done
+#20 exporting manifest list sha256:8aa13e5db56798cd493205f3ea5bffd8cdcbf1c0687d062e403ebf79fd4d498c 0.0s done
+#20 naming to docker.io/library/aegis040test-worker:latest 0.0s done
+#20 unpacking to docker.io/library/aegis040test-worker:latest 0.1s done
+#20 DONE 0.7s
+
+#21 [migrate] exporting to image
+#21 exporting layers 0.2s done
+#21 exporting manifest sha256:0dca81fb44dfecec9cc9ba22ffe7e81f2f2325058a2d7c8e86516e87fba5e786 0.0s done
+#21 exporting config sha256:0c6b32f47b7ecac6bd9b54167b78cda865a3e6d00e47a2efb50e008f6136f3dd 0.1s done
+#21 exporting attestation manifest sha256:ec224e57f868d8cf4400093b669b3904b40e4106bc37c5f44445d32834c27df2 0.1s done
+#21 exporting manifest list sha256:a8c3d5ba566e801bb69cbc98bc157323817befd1320a8dc60621bf4ac3c35afd 0.0s done
+#21 naming to docker.io/library/aegis040test-migrate:latest 0.0s done
+#21 unpacking to docker.io/library/aegis040test-migrate:latest 0.1s done
+#21 DONE 0.7s
+
+#22 [api] exporting to image
+#22 exporting layers 0.2s done
+#22 exporting manifest sha256:c107a2ba63b2f56c13c3d4e93557753533751501ba6c25c84bb31690bc2d71a0 0.1s done
+#22 exporting config sha256:d0d351b496038babaf0b49ee971ad092733195d8103bc0c9db7993eb3bcfcf96 0.1s done
+#22 exporting attestation manifest sha256:d0a9ad4a7f2cb37b250da4d6d9ebd84aa511c7e2c0f165b8676116777386bb80 0.1s done
+#22 exporting manifest list sha256:ef9ca21d947fa0ad32f03808776dc57424bf31720fe6dbcd0bbd592c0d9acb67 0.1s done
+#22 naming to docker.io/library/aegis040test-api:latest done
+#22 unpacking to docker.io/library/aegis040test-api:latest 0.1s done
+#22 DONE 0.7s
+
+#7 [web internal] load metadata for docker.io/library/node:22-bookworm-slim
+#7 DONE 3.9s
+
+#23 [web internal] load .dockerignore
+#23 transferring context: 95B done
+#23 DONE 0.0s
+
+#24 [dispatcher] resolving provenance for metadata file
+#24 DONE 0.1s
+
+#25 [migrate] resolving provenance for metadata file
+#25 DONE 0.2s
+
+#26 [api] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [worker] resolving provenance for metadata file
+#27 DONE 0.2s
+
+#28 [web build 1/7] FROM docker.io/library/node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+#28 resolve docker.io/library/node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 0.0s done
+#28 ...
+
+#29 [web internal] load build context
+#29 transferring context: 560.68kB 0.0s done
+#29 DONE 0.1s
+
+#28 [web build 1/7] FROM docker.io/library/node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+#28 sha256:6eed964225b62fcb4e68304a67925c25f0d7097b5bf171b966b7b4df3792b979 0B / 1.71MB 0.2s
+#28 sha256:71b5e3e9b03795687c571302d377aae0a55313ccb8323bcbb42a7ca27aeb070c 0B / 448B 0.2s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 0B / 50.00MB 0.2s
+#28 sha256:113023ab6545606ccc0fcf29598f6665fa4aaa13b1aaecdb10e3fcdf9ac840d5 0B / 3.31kB 0.2s
+#28 sha256:6eed964225b62fcb4e68304a67925c25f0d7097b5bf171b966b7b4df3792b979 1.71MB / 1.71MB 0.6s done
+#28 sha256:71b5e3e9b03795687c571302d377aae0a55313ccb8323bcbb42a7ca27aeb070c 448B / 448B 0.6s done
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 0B / 28.25MB 0.2s
+#28 sha256:113023ab6545606ccc0fcf29598f6665fa4aaa13b1aaecdb10e3fcdf9ac840d5 3.31kB / 3.31kB 1.0s done
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 3.15MB / 50.00MB 1.2s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 5.87MB / 50.00MB 2.0s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 8.39MB / 50.00MB 3.0s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 11.53MB / 50.00MB 4.4s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 2.10MB / 28.25MB 4.7s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 14.68MB / 50.00MB 5.4s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 17.83MB / 50.00MB 6.2s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 20.97MB / 50.00MB 7.2s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 4.19MB / 28.25MB 6.9s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 24.12MB / 50.00MB 8.1s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 6.29MB / 28.25MB 8.3s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 27.26MB / 50.00MB 9.2s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 8.39MB / 28.25MB 9.6s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 30.41MB / 50.00MB 11.0s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 10.49MB / 28.25MB 11.0s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 12.58MB / 28.25MB 12.0s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 33.55MB / 50.00MB 13.5s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 14.68MB / 28.25MB 13.2s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 16.78MB / 28.25MB 14.6s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 36.70MB / 50.00MB 15.8s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 18.87MB / 28.25MB 15.6s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 20.97MB / 28.25MB 16.5s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 23.07MB / 28.25MB 17.3s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 39.85MB / 50.00MB 18.5s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 25.17MB / 28.25MB 18.0s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 27.26MB / 28.25MB 18.6s
+#28 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 28.25MB / 28.25MB 19.0s done
+#28 extracting sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 42.99MB / 50.00MB 20.9s
+#28 extracting sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 1.6s done
+#28 extracting sha256:113023ab6545606ccc0fcf29598f6665fa4aaa13b1aaecdb10e3fcdf9ac840d5 0.0s done
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 46.14MB / 50.00MB 22.4s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 50.00MB / 50.00MB 23.0s
+#28 sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 50.00MB / 50.00MB 23.0s done
+#28 extracting sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d
+#28 extracting sha256:7b4a092553c14a2eae49a3208c5837b7ab0098e5972998e626cc438149f4f83d 1.8s done
+#28 DONE 25.0s
+
+#28 [web build 1/7] FROM docker.io/library/node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+#28 extracting sha256:6eed964225b62fcb4e68304a67925c25f0d7097b5bf171b966b7b4df3792b979 0.1s done
+#28 extracting sha256:71b5e3e9b03795687c571302d377aae0a55313ccb8323bcbb42a7ca27aeb070c 0.0s done
+#28 DONE 25.1s
+
+#30 [web build 2/7] WORKDIR /app
+#30 DONE 1.4s
+
+#31 [web build 3/7] COPY package.json package-lock.json ./
+#31 DONE 0.1s
+
+#32 [web build 4/7] RUN npm ci --no-fund
+#32 36.26 
+#32 36.26 added 35 packages, and audited 36 packages in 35s
+#32 36.26 
+#32 36.26 found 0 vulnerabilities
+#32 36.26 npm notice
+#32 36.26 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#32 36.26 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#32 36.26 npm notice To update run: npm install -g npm@12.2.3
+#32 36.26 npm notice
+failed to execute bake: exit status 0xffffffff

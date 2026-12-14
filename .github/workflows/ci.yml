@@ -1,0 +1,45 @@
+name: Verify and package
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_REGISTRATION: "true"
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: python scripts/verify.py
+      - run: python -m pip_audit -r backend/requirements.lock --format json --output artifacts/verification/python-audit.json
+      - run: npm audit --audit-level=high --json > ../artifacts/verification/web-audit.json
+        working-directory: web
+      - run: npm audit --audit-level=high --json > ../artifacts/verification/extension-audit.json
+        working-directory: extension
+      - run: python -m playwright install --with-deps chromium firefox webkit
+      - run: |
+          python scripts/browser_check.py --web --matrix
+          python scripts/browser_check.py --real
+          python scripts/browser_check.py --real --account-change
+          python scripts/visual_check.py
+          python scripts/browser_check.py --dashboard
+          python scripts/browser_check.py --real --signed-out
+          python extension/tests/browser.py
+          python extension/tests/browser.py --archive
+          python scripts/browser_cost.py
+          python scripts/benchmark.py
+          python scripts/release.py --ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-and-extension
+          path: |
+            artifacts/verification/
+            artifacts/release/
+            extension/release/
+            extension/test-results/*.json
+            web/artifacts/browser/

@@ -1,0 +1,7 @@
+PASS D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Scripts\python.exe -m ruff check backend/app backend/tests
+PASS D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Scripts\python.exe -m ruff format --check backend/app backend/tests
+PASS D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Scripts\python.exe -m pytest backend/tests research/hostname_cnn/tests -q --junitxml=D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.test-tmp\final-source-10140bca6d5e4a7190ba28ee08106e17\artifacts\verification\backend.xml
+PASS npm.cmd test
+PASS npm.cmd run typecheck
+PASS npm.cmd run build
+PASS npm.cmd run package

@@ -1,0 +1,14 @@
+# Optional overlay for a separately reviewed, gate-passing CNN only.
+services:
+  worker:
+    environment:
+      ML_CNN_ALLOW_UNGATED: "false"
+      ML_CNN_ARTIFACT_PATH: /opt/approved/hostname.json
+      ML_CNN_ARTIFACT_SHA256: ${APPROVED_CNN_SHA256:?Provide the verified release digest}
+    volumes:
+      - type: bind
+        source: ${APPROVED_CNN_FILE:?Set an absolute path to approved JSON weights}
+        target: /opt/approved/hostname.json
+        read_only: true
+        bind:
+          create_host_path: false

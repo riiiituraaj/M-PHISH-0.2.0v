@@ -1,0 +1,8 @@
+{
+  "scope": "One loopback smoke after startup. Descendant processes including web, API, smoke client, RQ SimpleWorker, dispatcher, Redis and disposable PostgreSQL tree. No collector, Docker, GPU or models. RSS includes shared memory repeatedly. CPU deltas omit process churn at boundaries.",
+  "samples": 33,
+  "elapsed_s": 8.984,
+  "max_sampled_rss_sum_bytes": 622788608,
+  "observed_cpu_seconds": 3.906,
+  "fixture_cluster_logical_bytes": 57929540
+}

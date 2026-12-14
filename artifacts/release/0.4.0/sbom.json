@@ -1,0 +1,2166 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "npm:@emnapi/runtime@1.11.3",
+      "name": "@emnapi/runtime",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "1.11.3"
+    },
+    {
+      "bom-ref": "npm:@esbuild/aix-ppc64@0.25.12",
+      "name": "@esbuild/aix-ppc64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/android-arm64@0.25.12",
+      "name": "@esbuild/android-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/android-arm@0.25.12",
+      "name": "@esbuild/android-arm",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/android-x64@0.25.12",
+      "name": "@esbuild/android-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/darwin-arm64@0.25.12",
+      "name": "@esbuild/darwin-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/darwin-x64@0.25.12",
+      "name": "@esbuild/darwin-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/freebsd-arm64@0.25.12",
+      "name": "@esbuild/freebsd-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/freebsd-x64@0.25.12",
+      "name": "@esbuild/freebsd-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/linux-arm64@0.25.12",
+      "name": "@esbuild/linux-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/linux-arm@0.25.12",
+      "name": "@esbuild/linux-arm",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/linux-ia32@0.25.12",
+      "name": "@esbuild/linux-ia32",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/linux-loong64@0.25.12",
+      "name": "@esbuild/linux-loong64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/linux-mips64el@0.25.12",
+      "name": "@esbuild/linux-mips64el",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/linux-ppc64@0.25.12",
+      "name": "@esbuild/linux-ppc64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/linux-riscv64@0.25.12",
+      "name": "@esbuild/linux-riscv64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/linux-s390x@0.25.12",
+      "name": "@esbuild/linux-s390x",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/linux-x64@0.25.12",
+      "name": "@esbuild/linux-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/netbsd-arm64@0.25.12",
+      "name": "@esbuild/netbsd-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/netbsd-x64@0.25.12",
+      "name": "@esbuild/netbsd-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/openbsd-arm64@0.25.12",
+      "name": "@esbuild/openbsd-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/openbsd-x64@0.25.12",
+      "name": "@esbuild/openbsd-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/openharmony-arm64@0.25.12",
+      "name": "@esbuild/openharmony-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/sunos-x64@0.25.12",
+      "name": "@esbuild/sunos-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/win32-arm64@0.25.12",
+      "name": "@esbuild/win32-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/win32-ia32@0.25.12",
+      "name": "@esbuild/win32-ia32",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@esbuild/win32-x64@0.25.12",
+      "name": "@esbuild/win32-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:@fontsource-variable/manrope@5.3.2",
+      "name": "@fontsource-variable/manrope",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "OFL-1.1"
+        }
+      ],
+      "type": "library",
+      "version": "5.3.2"
+    },
+    {
+      "bom-ref": "npm:@fontsource/instrument-serif@5.3.1",
+      "name": "@fontsource/instrument-serif",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "OFL-1.1"
+        }
+      ],
+      "type": "library",
+      "version": "5.3.1"
+    },
+    {
+      "bom-ref": "npm:@img/colour@1.1.0",
+      "name": "@img/colour",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "1.1.0"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-darwin-arm64@0.35.5",
+      "name": "@img/sharp-darwin-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-darwin-x64@0.35.5",
+      "name": "@img/sharp-darwin-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-freebsd-wasm32@0.35.5",
+      "name": "@img/sharp-freebsd-wasm32",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-libvips-darwin-arm64@1.3.4",
+      "name": "@img/sharp-libvips-darwin-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "LGPL-3.0-or-later"
+        }
+      ],
+      "type": "library",
+      "version": "1.3.4"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-libvips-darwin-x64@1.3.4",
+      "name": "@img/sharp-libvips-darwin-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "LGPL-3.0-or-later"
+        }
+      ],
+      "type": "library",
+      "version": "1.3.4"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-libvips-linux-arm64@1.3.4",
+      "name": "@img/sharp-libvips-linux-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "LGPL-3.0-or-later"
+        }
+      ],
+      "type": "library",
+      "version": "1.3.4"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-libvips-linux-arm@1.3.4",
+      "name": "@img/sharp-libvips-linux-arm",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "LGPL-3.0-or-later"
+        }
+      ],
+      "type": "library",
+      "version": "1.3.4"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-libvips-linux-ppc64@1.3.4",
+      "name": "@img/sharp-libvips-linux-ppc64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "LGPL-3.0-or-later"
+        }
+      ],
+      "type": "library",
+      "version": "1.3.4"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-libvips-linux-riscv64@1.3.4",
+      "name": "@img/sharp-libvips-linux-riscv64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "LGPL-3.0-or-later"
+        }
+      ],
+      "type": "library",
+      "version": "1.3.4"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-libvips-linux-s390x@1.3.4",
+      "name": "@img/sharp-libvips-linux-s390x",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "LGPL-3.0-or-later"
+        }
+      ],
+      "type": "library",
+      "version": "1.3.4"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-libvips-linux-x64@1.3.4",
+      "name": "@img/sharp-libvips-linux-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "LGPL-3.0-or-later"
+        }
+      ],
+      "type": "library",
+      "version": "1.3.4"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-libvips-linuxmusl-arm64@1.3.4",
+      "name": "@img/sharp-libvips-linuxmusl-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "LGPL-3.0-or-later"
+        }
+      ],
+      "type": "library",
+      "version": "1.3.4"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-libvips-linuxmusl-x64@1.3.4",
+      "name": "@img/sharp-libvips-linuxmusl-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "LGPL-3.0-or-later"
+        }
+      ],
+      "type": "library",
+      "version": "1.3.4"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-linux-arm64@0.35.5",
+      "name": "@img/sharp-linux-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-linux-arm@0.35.5",
+      "name": "@img/sharp-linux-arm",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-linux-ppc64@0.35.5",
+      "name": "@img/sharp-linux-ppc64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-linux-riscv64@0.35.5",
+      "name": "@img/sharp-linux-riscv64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-linux-s390x@0.35.5",
+      "name": "@img/sharp-linux-s390x",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-linux-x64@0.35.5",
+      "name": "@img/sharp-linux-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-linuxmusl-arm64@0.35.5",
+      "name": "@img/sharp-linuxmusl-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-linuxmusl-x64@0.35.5",
+      "name": "@img/sharp-linuxmusl-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-wasm32@0.35.5",
+      "name": "@img/sharp-wasm32",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0 AND LGPL-3.0-or-later AND MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-webcontainers-wasm32@0.35.5",
+      "name": "@img/sharp-webcontainers-wasm32",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-win32-arm64@0.35.5",
+      "name": "@img/sharp-win32-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0 AND LGPL-3.0-or-later"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-win32-ia32@0.35.5",
+      "name": "@img/sharp-win32-ia32",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0 AND LGPL-3.0-or-later"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@img/sharp-win32-x64@0.35.5",
+      "name": "@img/sharp-win32-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0 AND LGPL-3.0-or-later"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:@next/env@15.5.29",
+      "name": "@next/env",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "15.5.29"
+    },
+    {
+      "bom-ref": "npm:@next/swc-darwin-arm64@15.5.29",
+      "name": "@next/swc-darwin-arm64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "15.5.29"
+    },
+    {
+      "bom-ref": "npm:@next/swc-darwin-x64@15.5.29",
+      "name": "@next/swc-darwin-x64",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "15.5.29"
+    },
+    {
+      "bom-ref": "npm:@next/swc-linux-arm64-gnu@15.5.29",
+      "name": "@next/swc-linux-arm64-gnu",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "15.5.29"
+    },
+    {
+      "bom-ref": "npm:@next/swc-linux-arm64-musl@15.5.29",
+      "name": "@next/swc-linux-arm64-musl",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "15.5.29"
+    },
+    {
+      "bom-ref": "npm:@next/swc-linux-x64-gnu@15.5.29",
+      "name": "@next/swc-linux-x64-gnu",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "15.5.29"
+    },
+    {
+      "bom-ref": "npm:@next/swc-linux-x64-musl@15.5.29",
+      "name": "@next/swc-linux-x64-musl",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "15.5.29"
+    },
+    {
+      "bom-ref": "npm:@next/swc-win32-arm64-msvc@15.5.29",
+      "name": "@next/swc-win32-arm64-msvc",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "15.5.29"
+    },
+    {
+      "bom-ref": "npm:@next/swc-win32-x64-msvc@15.5.29",
+      "name": "@next/swc-win32-x64-msvc",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "15.5.29"
+    },
+    {
+      "bom-ref": "npm:@swc/helpers@0.5.15",
+      "name": "@swc/helpers",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.5.15"
+    },
+    {
+      "bom-ref": "npm:@types/chrome@0.0.287",
+      "name": "@types/chrome",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.0.287"
+    },
+    {
+      "bom-ref": "npm:@types/filesystem@0.0.36",
+      "name": "@types/filesystem",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.0.36"
+    },
+    {
+      "bom-ref": "npm:@types/filewriter@0.0.33",
+      "name": "@types/filewriter",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.0.33"
+    },
+    {
+      "bom-ref": "npm:@types/har-format@1.2.16",
+      "name": "@types/har-format",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "1.2.16"
+    },
+    {
+      "bom-ref": "npm:@types/node@22.20.1",
+      "name": "@types/node",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "22.20.1"
+    },
+    {
+      "bom-ref": "npm:@types/prop-types@15.7.15",
+      "name": "@types/prop-types",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "15.7.15"
+    },
+    {
+      "bom-ref": "npm:@types/react@18.3.31",
+      "name": "@types/react",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "18.3.31"
+    },
+    {
+      "bom-ref": "npm:axe-core@4.14.1",
+      "name": "axe-core",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MPL-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "4.14.1"
+    },
+    {
+      "bom-ref": "npm:caniuse-lite@1.0.30001810",
+      "name": "caniuse-lite",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "CC-BY-4.0"
+        }
+      ],
+      "type": "library",
+      "version": "1.0.30001810"
+    },
+    {
+      "bom-ref": "npm:client-only@0.0.1",
+      "name": "client-only",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.0.1"
+    },
+    {
+      "bom-ref": "npm:csstype@3.2.3",
+      "name": "csstype",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "3.2.3"
+    },
+    {
+      "bom-ref": "npm:detect-libc@2.1.2",
+      "name": "detect-libc",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "2.1.2"
+    },
+    {
+      "bom-ref": "npm:esbuild@0.25.12",
+      "name": "esbuild",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.25.12"
+    },
+    {
+      "bom-ref": "npm:js-tokens@4.0.0",
+      "name": "js-tokens",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "4.0.0"
+    },
+    {
+      "bom-ref": "npm:loose-envify@1.4.0",
+      "name": "loose-envify",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "1.4.0"
+    },
+    {
+      "bom-ref": "npm:lucide-react@0.468.0",
+      "name": "lucide-react",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "ISC"
+        }
+      ],
+      "type": "library",
+      "version": "0.468.0"
+    },
+    {
+      "bom-ref": "npm:nanoid@3.3.20",
+      "name": "nanoid",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "3.3.20"
+    },
+    {
+      "bom-ref": "npm:next@15.5.29",
+      "name": "next",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "15.5.29"
+    },
+    {
+      "bom-ref": "npm:picocolors@1.1.1",
+      "name": "picocolors",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "ISC"
+        }
+      ],
+      "type": "library",
+      "version": "1.1.1"
+    },
+    {
+      "bom-ref": "npm:postcss@8.5.32",
+      "name": "postcss",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "8.5.32"
+    },
+    {
+      "bom-ref": "npm:react-dom@18.3.1",
+      "name": "react-dom",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "18.3.1"
+    },
+    {
+      "bom-ref": "npm:react@18.3.1",
+      "name": "react",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "18.3.1"
+    },
+    {
+      "bom-ref": "npm:scheduler@0.23.2",
+      "name": "scheduler",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "0.23.2"
+    },
+    {
+      "bom-ref": "npm:semver@7.8.6",
+      "name": "semver",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "ISC"
+        }
+      ],
+      "type": "library",
+      "version": "7.8.6"
+    },
+    {
+      "bom-ref": "npm:sharp@0.35.5",
+      "name": "sharp",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "0.35.5"
+    },
+    {
+      "bom-ref": "npm:source-map-js@1.2.2",
+      "name": "source-map-js",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "BSD-3-Clause"
+        }
+      ],
+      "type": "library",
+      "version": "1.2.2"
+    },
+    {
+      "bom-ref": "npm:styled-jsx@5.1.6",
+      "name": "styled-jsx",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "5.1.6"
+    },
+    {
+      "bom-ref": "npm:tslib@2.9.1",
+      "name": "tslib",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "0BSD"
+        }
+      ],
+      "type": "library",
+      "version": "2.9.1"
+    },
+    {
+      "bom-ref": "npm:typescript@5.9.3",
+      "name": "typescript",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "extension/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "Apache-2.0"
+        }
+      ],
+      "type": "library",
+      "version": "5.9.3"
+    },
+    {
+      "bom-ref": "npm:undici-types@6.21.0",
+      "name": "undici-types",
+      "properties": [
+        {
+          "name": "lockfile",
+          "value": "web/package-lock.json"
+        },
+        {
+          "name": "license metadata",
+          "value": "MIT"
+        }
+      ],
+      "type": "library",
+      "version": "6.21.0"
+    },
+    {
+      "bom-ref": "pypi:MarkupSafe@3.0.4",
+      "name": "MarkupSafe",
+      "purl": "pkg:pypi/MarkupSafe@3.0.4",
+      "type": "library",
+      "version": "3.0.4"
+    },
+    {
+      "bom-ref": "pypi:alembic@1.14.0",
+      "name": "alembic",
+      "purl": "pkg:pypi/alembic@1.14.0",
+      "type": "library",
+      "version": "1.14.0"
+    },
+    {
+      "bom-ref": "pypi:annotated-doc@0.0.5",
+      "name": "annotated-doc",
+      "purl": "pkg:pypi/annotated-doc@0.0.5",
+      "type": "library",
+      "version": "0.0.5"
+    },
+    {
+      "bom-ref": "pypi:annotated-types@0.8.0",
+      "name": "annotated-types",
+      "purl": "pkg:pypi/annotated-types@0.8.0",
+      "type": "library",
+      "version": "0.8.0"
+    },
+    {
+      "bom-ref": "pypi:anyio@4.16.0",
+      "name": "anyio",
+      "purl": "pkg:pypi/anyio@4.16.0",
+      "type": "library",
+      "version": "4.16.0"
+    },
+    {
+      "bom-ref": "pypi:argon2-cffi-bindings@26.1.0",
+      "name": "argon2-cffi-bindings",
+      "purl": "pkg:pypi/argon2-cffi-bindings@26.1.0",
+      "type": "library",
+      "version": "26.1.0"
+    },
+    {
+      "bom-ref": "pypi:argon2-cffi@25.1.0",
+      "name": "argon2-cffi",
+      "purl": "pkg:pypi/argon2-cffi@25.1.0",
+      "type": "library",
+      "version": "25.1.0"
+    },
+    {
+      "bom-ref": "pypi:boolean-py@5.0",
+      "name": "boolean-py",
+      "purl": "pkg:pypi/boolean-py@5.0",
+      "type": "library",
+      "version": "5.0"
+    },
+    {
+      "bom-ref": "pypi:cachecontrol@0.14.4",
+      "name": "cachecontrol",
+      "purl": "pkg:pypi/cachecontrol@0.14.4",
+      "type": "library",
+      "version": "0.14.4"
+    },
+    {
+      "bom-ref": "pypi:certifi@2026.10.23",
+      "name": "certifi",
+      "purl": "pkg:pypi/certifi@2026.10.23",
+      "type": "library",
+      "version": "2026.10.23"
+    },
+    {
+      "bom-ref": "pypi:cffi@2.1.1",
+      "name": "cffi",
+      "purl": "pkg:pypi/cffi@2.1.1",
+      "type": "library",
+      "version": "2.1.1"
+    },
+    {
+      "bom-ref": "pypi:charset-normalizer@3.5.2",
+      "name": "charset-normalizer",
+      "purl": "pkg:pypi/charset-normalizer@3.5.2",
+      "type": "library",
+      "version": "3.5.2"
+    },
+    {
+      "bom-ref": "pypi:click@8.5.0",
+      "name": "click",
+      "purl": "pkg:pypi/click@8.5.0",
+      "type": "library",
+      "version": "8.5.0"
+    },
+    {
+      "bom-ref": "pypi:cloudpickle@3.1.2",
+      "name": "cloudpickle",
+      "purl": "pkg:pypi/cloudpickle@3.1.2",
+      "type": "library",
+      "version": "3.1.2"
+    },
+    {
+      "bom-ref": "pypi:colorama@0.4.6",
+      "name": "colorama",
+      "purl": "pkg:pypi/colorama@0.4.6",
+      "type": "library",
+      "version": "0.4.6"
+    },
+    {
+      "bom-ref": "pypi:croniter@6.2.4",
+      "name": "croniter",
+      "purl": "pkg:pypi/croniter@6.2.4",
+      "type": "library",
+      "version": "6.2.4"
+    },
+    {
+      "bom-ref": "pypi:cyclonedx-python-lib@11.12.0",
+      "name": "cyclonedx-python-lib",
+      "purl": "pkg:pypi/cyclonedx-python-lib@11.12.0",
+      "type": "library",
+      "version": "11.12.0"
+    },
+    {
+      "bom-ref": "pypi:defusedxml@0.7.1",
+      "name": "defusedxml",
+      "purl": "pkg:pypi/defusedxml@0.7.1",
+      "type": "library",
+      "version": "0.7.1"
+    },
+    {
+      "bom-ref": "pypi:fastapi@0.162.0",
+      "name": "fastapi",
+      "purl": "pkg:pypi/fastapi@0.162.0",
+      "type": "library",
+      "version": "0.162.0"
+    },
+    {
+      "bom-ref": "pypi:filelock@4.5.3",
+      "name": "filelock",
+      "purl": "pkg:pypi/filelock@4.5.3",
+      "type": "library",
+      "version": "4.5.3"
+    },
+    {
+      "bom-ref": "pypi:fsspec@2026.9.0",
+      "name": "fsspec",
+      "purl": "pkg:pypi/fsspec@2026.9.0",
+      "type": "library",
+      "version": "2026.9.0"
+    },
+    {
+      "bom-ref": "pypi:greenlet@3.1.1",
+      "name": "greenlet",
+      "purl": "pkg:pypi/greenlet@3.1.1",
+      "type": "library",
+      "version": "3.1.1"
+    },
+    {
+      "bom-ref": "pypi:h11@0.16.0",
+      "name": "h11",
+      "purl": "pkg:pypi/h11@0.16.0",
+      "type": "library",
+      "version": "0.16.0"
+    },
+    {
+      "bom-ref": "pypi:httpcore@1.0.9",
+      "name": "httpcore",
+      "purl": "pkg:pypi/httpcore@1.0.9",
+      "type": "library",
+      "version": "1.0.9"
+    },
+    {
+      "bom-ref": "pypi:httpx@0.28.1",
+      "name": "httpx",
+      "purl": "pkg:pypi/httpx@0.28.1",
+      "type": "library",
+      "version": "0.28.1"
+    },
+    {
+      "bom-ref": "pypi:idna@3.20",
+      "name": "idna",
+      "purl": "pkg:pypi/idna@3.20",
+      "type": "library",
+      "version": "3.20"
+    },
+    {
+      "bom-ref": "pypi:iniconfig@2.3.1",
+      "name": "iniconfig",
+      "purl": "pkg:pypi/iniconfig@2.3.1",
+      "type": "library",
+      "version": "2.3.1"
+    },
+    {
+      "bom-ref": "pypi:jinja2@3.1.6",
+      "name": "jinja2",
+      "purl": "pkg:pypi/jinja2@3.1.6",
+      "type": "library",
+      "version": "3.1.6"
+    },
+    {
+      "bom-ref": "pypi:joblib@1.6.0",
+      "name": "joblib",
+      "purl": "pkg:pypi/joblib@1.6.0",
+      "type": "library",
+      "version": "1.6.0"
+    },
+    {
+      "bom-ref": "pypi:license-expression@30.4.4",
+      "name": "license-expression",
+      "purl": "pkg:pypi/license-expression@30.4.4",
+      "type": "library",
+      "version": "30.4.4"
+    },
+    {
+      "bom-ref": "pypi:mako@1.4.3",
+      "name": "mako",
+      "purl": "pkg:pypi/mako@1.4.3",
+      "type": "library",
+      "version": "1.4.3"
+    },
+    {
+      "bom-ref": "pypi:markdown-it-py@4.2.0",
+      "name": "markdown-it-py",
+      "purl": "pkg:pypi/markdown-it-py@4.2.0",
+      "type": "library",
+      "version": "4.2.0"
+    },
+    {
+      "bom-ref": "pypi:markupsafe@3.0.4",
+      "name": "markupsafe",
+      "purl": "pkg:pypi/markupsafe@3.0.4",
+      "type": "library",
+      "version": "3.0.4"
+    },
+    {
+      "bom-ref": "pypi:mdurl@0.1.2",
+      "name": "mdurl",
+      "purl": "pkg:pypi/mdurl@0.1.2",
+      "type": "library",
+      "version": "0.1.2"
+    },
+    {
+      "bom-ref": "pypi:mpmath@1.3.0",
+      "name": "mpmath",
+      "purl": "pkg:pypi/mpmath@1.3.0",
+      "type": "library",
+      "version": "1.3.0"
+    },
+    {
+      "bom-ref": "pypi:msgpack@1.2.4",
+      "name": "msgpack",
+      "purl": "pkg:pypi/msgpack@1.2.4",
+      "type": "library",
+      "version": "1.2.4"
+    },
+    {
+      "bom-ref": "pypi:narwhals@2.28.0",
+      "name": "narwhals",
+      "purl": "pkg:pypi/narwhals@2.28.0",
+      "type": "library",
+      "version": "2.28.0"
+    },
+    {
+      "bom-ref": "pypi:networkx@3.7",
+      "name": "networkx",
+      "purl": "pkg:pypi/networkx@3.7",
+      "type": "library",
+      "version": "3.7"
+    },
+    {
+      "bom-ref": "pypi:numpy@2.5.4",
+      "name": "numpy",
+      "purl": "pkg:pypi/numpy@2.5.4",
+      "type": "library",
+      "version": "2.5.4"
+    },
+    {
+      "bom-ref": "pypi:opentelemetry-api@1.45.2",
+      "name": "opentelemetry-api",
+      "purl": "pkg:pypi/opentelemetry-api@1.45.2",
+      "type": "library",
+      "version": "1.45.2"
+    },
+    {
+      "bom-ref": "pypi:packageurl-python@0.17.6",
+      "name": "packageurl-python",
+      "purl": "pkg:pypi/packageurl-python@0.17.6",
+      "type": "library",
+      "version": "0.17.6"
+    },
+    {
+      "bom-ref": "pypi:packaging@26.3",
+      "name": "packaging",
+      "purl": "pkg:pypi/packaging@26.3",
+      "type": "library",
+      "version": "26.3"
+    },
+    {
+      "bom-ref": "pypi:pillow@13.0.0",
+      "name": "pillow",
+      "purl": "pkg:pypi/pillow@13.0.0",
+      "type": "library",
+      "version": "13.0.0"
+    },
+    {
+      "bom-ref": "pypi:pip-api@0.0.35",
+      "name": "pip-api",
+      "purl": "pkg:pypi/pip-api@0.0.35",
+      "type": "library",
+      "version": "0.0.35"
+    },
+    {
+      "bom-ref": "pypi:pip-audit@2.10.1",
+      "name": "pip-audit",
+      "purl": "pkg:pypi/pip-audit@2.10.1",
+      "type": "library",
+      "version": "2.10.1"
+    },
+    {
+      "bom-ref": "pypi:pip-requirements-parser@32.0.1",
+      "name": "pip-requirements-parser",
+      "purl": "pkg:pypi/pip-requirements-parser@32.0.1",
+      "type": "library",
+      "version": "32.0.1"
+    },
+    {
+      "bom-ref": "pypi:pip@26.2",
+      "name": "pip",
+      "purl": "pkg:pypi/pip@26.2",
+      "type": "library",
+      "version": "26.2"
+    },
+    {
+      "bom-ref": "pypi:platformdirs@4.14.3",
+      "name": "platformdirs",
+      "purl": "pkg:pypi/platformdirs@4.14.3",
+      "type": "library",
+      "version": "4.14.3"
+    },
+    {
+      "bom-ref": "pypi:playwright@1.66.0",
+      "name": "playwright",
+      "purl": "pkg:pypi/playwright@1.66.0",
+      "type": "library",
+      "version": "1.66.0"
+    },
+    {
+      "bom-ref": "pypi:pluggy@1.7.0",
+      "name": "pluggy",
+      "purl": "pkg:pypi/pluggy@1.7.0",
+      "type": "library",
+      "version": "1.7.0"
+    },
+    {
+      "bom-ref": "pypi:psutil@7.2.2",
+      "name": "psutil",
+      "purl": "pkg:pypi/psutil@7.2.2",
+      "type": "library",
+      "version": "7.2.2"
+    },
+    {
+      "bom-ref": "pypi:psycopg-binary@3.3.7",
+      "name": "psycopg-binary",
+      "purl": "pkg:pypi/psycopg-binary@3.3.7",
+      "type": "library",
+      "version": "3.3.7"
+    },
+    {
+      "bom-ref": "pypi:psycopg@3.3.7",
+      "name": "psycopg",
+      "purl": "pkg:pypi/psycopg@3.3.7",
+      "type": "library",
+      "version": "3.3.7"
+    },
+    {
+      "bom-ref": "pypi:pwdlib@0.3.1",
+      "name": "pwdlib",
+      "purl": "pkg:pypi/pwdlib@0.3.1",
+      "type": "library",
+      "version": "0.3.1"
+    },
+    {
+      "bom-ref": "pypi:py-serializable@2.1.0",
+      "name": "py-serializable",
+      "purl": "pkg:pypi/py-serializable@2.1.0",
+      "type": "library",
+      "version": "2.1.0"
+    },
+    {
+      "bom-ref": "pypi:pycparser@3.12",
+      "name": "pycparser",
+      "purl": "pkg:pypi/pycparser@3.12",
+      "type": "library",
+      "version": "3.12"
+    },
+    {
+      "bom-ref": "pypi:pydantic-core@2.27.2",
+      "name": "pydantic-core",
+      "purl": "pkg:pypi/pydantic-core@2.27.2",
+      "type": "library",
+      "version": "2.27.2"
+    },
+    {
+      "bom-ref": "pypi:pydantic@2.10.5",
+      "name": "pydantic",
+      "purl": "pkg:pypi/pydantic@2.10.5",
+      "type": "library",
+      "version": "2.10.5"
+    },
+    {
+      "bom-ref": "pypi:pygments@2.21.0",
+      "name": "pygments",
+      "purl": "pkg:pypi/pygments@2.21.0",
+      "type": "library",
+      "version": "2.21.0"
+    },
+    {
+      "bom-ref": "pypi:pymupdf@1.26.7",
+      "name": "pymupdf",
+      "purl": "pkg:pypi/pymupdf@1.26.7",
+      "type": "library",
+      "version": "1.26.7"
+    },
+    {
+      "bom-ref": "pypi:pyparsing@3.3.3",
+      "name": "pyparsing",
+      "purl": "pkg:pypi/pyparsing@3.3.3",
+      "type": "library",
+      "version": "3.3.3"
+    },
+    {
+      "bom-ref": "pypi:pytest@9.2.0",
+      "name": "pytest",
+      "purl": "pkg:pypi/pytest@9.2.0",
+      "type": "library",
+      "version": "9.2.0"
+    },
+    {
+      "bom-ref": "pypi:python-dateutil@4.0.0",
+      "name": "python-dateutil",
+      "purl": "pkg:pypi/python-dateutil@4.0.0",
+      "type": "library",
+      "version": "4.0.0"
+    },
+    {
+      "bom-ref": "pypi:python-dotenv@1.2.2",
+      "name": "python-dotenv",
+      "purl": "pkg:pypi/python-dotenv@1.2.2",
+      "type": "library",
+      "version": "1.2.2"
+    },
+    {
+      "bom-ref": "pypi:redis@8.1.0",
+      "name": "redis",
+      "purl": "pkg:pypi/redis@8.1.0",
+      "type": "library",
+      "version": "8.1.0"
+    },
+    {
+      "bom-ref": "pypi:reportlab@5.1.0",
+      "name": "reportlab",
+      "purl": "pkg:pypi/reportlab@5.1.0",
+      "type": "library",
+      "version": "5.1.0"
+    },
+    {
+      "bom-ref": "pypi:requests-file@3.0.1",
+      "name": "requests-file",
+      "purl": "pkg:pypi/requests-file@3.0.1",
+      "type": "library",
+      "version": "3.0.1"
+    },
+    {
+      "bom-ref": "pypi:requests@2.34.2",
+      "name": "requests",
+      "purl": "pkg:pypi/requests@2.34.2",
+      "type": "library",
+      "version": "2.34.2"
+    },
+    {
+      "bom-ref": "pypi:rich@15.0.0",
+      "name": "rich",
+      "purl": "pkg:pypi/rich@15.0.0",
+      "type": "library",
+      "version": "15.0.0"
+    },
+    {
+      "bom-ref": "pypi:rq@3.0.0",
+      "name": "rq",
+      "purl": "pkg:pypi/rq@3.0.0",
+      "type": "library",
+      "version": "3.0.0"
+    },
+    {
+      "bom-ref": "pypi:ruff@0.17.3",
+      "name": "ruff",
+      "purl": "pkg:pypi/ruff@0.17.3",
+      "type": "library",
+      "version": "0.17.3"
+    },
+    {
+      "bom-ref": "pypi:scikit-learn@1.9.1",
+      "name": "scikit-learn",
+      "purl": "pkg:pypi/scikit-learn@1.9.1",
+      "type": "library",
+      "version": "1.9.1"
+    },
+    {
+      "bom-ref": "pypi:scipy@1.18.1",
+      "name": "scipy",
+      "purl": "pkg:pypi/scipy@1.18.1",
+      "type": "library",
+      "version": "1.18.1"
+    },
+    {
+      "bom-ref": "pypi:setuptools@84.2.1",
+      "name": "setuptools",
+      "purl": "pkg:pypi/setuptools@84.2.1",
+      "type": "library",
+      "version": "84.2.1"
+    },
+    {
+      "bom-ref": "pypi:sortedcontainers@2.4.0",
+      "name": "sortedcontainers",
+      "purl": "pkg:pypi/sortedcontainers@2.4.0",
+      "type": "library",
+      "version": "2.4.0"
+    },
+    {
+      "bom-ref": "pypi:sqlalchemy@2.0.36",
+      "name": "sqlalchemy",
+      "purl": "pkg:pypi/sqlalchemy@2.0.36",
+      "type": "library",
+      "version": "2.0.36"
+    },
+    {
+      "bom-ref": "pypi:starlette@1.10.0",
+      "name": "starlette",
+      "purl": "pkg:pypi/starlette@1.10.0",
+      "type": "library",
+      "version": "1.10.0"
+    },
+    {
+      "bom-ref": "pypi:sympy@1.14.0",
+      "name": "sympy",
+      "purl": "pkg:pypi/sympy@1.14.0",
+      "type": "library",
+      "version": "1.14.0"
+    },
+    {
+      "bom-ref": "pypi:threadpoolctl@3.7.0",
+      "name": "threadpoolctl",
+      "purl": "pkg:pypi/threadpoolctl@3.7.0",
+      "type": "library",
+      "version": "3.7.0"
+    },
+    {
+      "bom-ref": "pypi:tldextract@5.4.0",
+      "name": "tldextract",
+      "purl": "pkg:pypi/tldextract@5.4.0",
+      "type": "library",
+      "version": "5.4.0"
+    },
+    {
+      "bom-ref": "pypi:tomli-w@1.2.0",
+      "name": "tomli-w",
+      "purl": "pkg:pypi/tomli-w@1.2.0",
+      "type": "library",
+      "version": "1.2.0"
+    },
+    {
+      "bom-ref": "pypi:tomli@2.5.0",
+      "name": "tomli",
+      "purl": "pkg:pypi/tomli@2.5.0",
+      "type": "library",
+      "version": "2.5.0"
+    },
+    {
+      "bom-ref": "pypi:torch@2.15.0",
+      "name": "torch",
+      "purl": "pkg:pypi/torch@2.15.0",
+      "type": "library",
+      "version": "2.15.0"
+    },
+    {
+      "bom-ref": "pypi:typing-extensions@4.16.0",
+      "name": "typing-extensions",
+      "purl": "pkg:pypi/typing-extensions@4.16.0",
+      "type": "library",
+      "version": "4.16.0"
+    },
+    {
+      "bom-ref": "pypi:typing-inspection@0.4.4",
+      "name": "typing-inspection",
+      "purl": "pkg:pypi/typing-inspection@0.4.4",
+      "type": "library",
+      "version": "0.4.4"
+    },
+    {
+      "bom-ref": "pypi:tzdata@2026.6",
+      "name": "tzdata",
+      "purl": "pkg:pypi/tzdata@2026.6",
+      "type": "library",
+      "version": "2026.6"
+    },
+    {
+      "bom-ref": "pypi:urllib3@2.8.0",
+      "name": "urllib3",
+      "purl": "pkg:pypi/urllib3@2.8.0",
+      "type": "library",
+      "version": "2.8.0"
+    },
+    {
+      "bom-ref": "pypi:uvicorn@0.34.0",
+      "name": "uvicorn",
+      "purl": "pkg:pypi/uvicorn@0.34.0",
+      "type": "library",
+      "version": "0.34.0"
+    },
+    {
+      "bom-ref": "pypi:xgboost@3.4.1",
+      "name": "xgboost",
+      "purl": "pkg:pypi/xgboost@3.4.1",
+      "type": "library",
+      "version": "3.4.1"
+    }
+  ],
+  "specVersion": "1.5",
+  "version": 1
+}

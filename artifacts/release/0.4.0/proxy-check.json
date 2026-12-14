@@ -1,0 +1,26 @@
+{
+  "scope": "Windows loopback. Original Caddyfile validated and adapted. Alternate hosts, ports and ephemeral TLS certificate for HTTP smoke. Production API settings, closed registration, ordinary user, disposable PostgreSQL and Redis, RQ SimpleWorker. No Linux, Docker, public DNS, public certificate, collector or browser frontend integration in this run.",
+  "version": "v2.11.9",
+  "config_sha256": "1199726f018472796f78959aad59bd36e8f85a7a57a366d0a888af65504de6cd",
+  "validated": true,
+  "adapted": true,
+  "private_readiness": true,
+  "hsts": true,
+  "trusted_test_tls": true,
+  "secure_cookie": true,
+  "smoke": {
+    "completed": true,
+    "service": {
+      "status": "ok",
+      "service": "m-phish",
+      "version": "0.4.0"
+    },
+    "times": {
+      "home_http_ms": 2081.8,
+      "quick_http_ms": 221.3,
+      "investigation_including_queue_ms": 3621.0
+    },
+    "scope": "Single controlled reserved domain, dashboard HTTP, authenticated quick check, queue, report, origin minimization, cleanup",
+    "assessment_state": "INSUFFICIENT_EVIDENCE"
+  }
+}

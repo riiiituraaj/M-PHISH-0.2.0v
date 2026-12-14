@@ -1,0 +1,13 @@
+{
+  "passed": 8,
+  "checks": [
+    "loaded extension welcome and account-free setup",
+    "continuation is in extension UI and requires a trusted click",
+    "single native form continuation",
+    "changed form recipient cannot reuse a pending review",
+    "direct software link paused and continued once",
+    "reload invalidates prior document, no local service traffic",
+    "packaged build has no developer settings or cloud consent",
+    "off switch removes warnings and suppresses traffic"
+  ]
+}

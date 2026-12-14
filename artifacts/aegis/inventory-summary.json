@@ -1,0 +1,26 @@
+{
+  "scope": "File metadata immediately before packaging, including generated dependencies, prior artifacts and test scratch. No user data in this summary.",
+  "files": 81597,
+  "by_group": {
+    "analysis": 30,
+    "dashboard": 35,
+    "dependency-or-cache": 27334,
+    "documentation": 27,
+    "environment": 14,
+    "evidence-and-history": 227,
+    "extension": 25,
+    "fixtures": 8,
+    "local-experiment": 9,
+    "local-state": 1231,
+    "model-code": 9,
+    "offline-research": 37,
+    "persistence": 8,
+    "private": 63,
+    "root": 14,
+    "scratch": 52468,
+    "server": 19,
+    "tests": 23,
+    "verification": 16
+  },
+  "errors": []
+}

@@ -1,0 +1,28 @@
+{
+  "scope": "Offline local check. Installed Python versions and runtime RECORD hashes, npm registry URLs, SHA-512 metadata and installed versions. Optional platform packages may be absent. Installed metadata is not independent authentication. No vulnerability, license or platform clearance.",
+  "at": "2026-12-14T03:56:55.624449+00:00",
+  "locks": {
+    "backend/requirements-cnn.lock": "94fa06be3657379a5d6fe94825ae45985d9741b2a5360ea8438eca2920dfd06f",
+    "backend/requirements-dev.lock": "36383269e9383592a973e71738b12e6353641c0e59e4ea818a08607339a1202f",
+    "backend/requirements-evaluation.lock": "d9b225a7981c006737abe955eae3d22566d7fff7da32d5a241f58f1a48ad962b",
+    "backend/requirements.lock": "ec96d919bd1ab91258bf6f054b4026e4af6f3cd4ce8a85da45ae9227f17b85bb",
+    "extension/package-lock.json": "14767e016f4d47d62c5ffadf90ee317b33f59456343ea47ab58b88c5e9cfd955",
+    "web/package-lock.json": "b660fa1eb331af1a6fb26d96e75b7a4c4fb4a5aed92e9f7fa3b03e90aeb1076a"
+  },
+  "python": {
+    "unique_pins_matched": 88,
+    "runtime_files_matching_installed_RECORD": 3602,
+    "runtime_entries_without_record_hash": 1999
+  },
+  "web": {
+    "sha512_pins": 65,
+    "installed_versions_matched": 32,
+    "optional_absent": 33
+  },
+  "extension": {
+    "sha512_pins": 32,
+    "installed_versions_matched": 7,
+    "optional_absent": 25
+  },
+  "completed": true
+}

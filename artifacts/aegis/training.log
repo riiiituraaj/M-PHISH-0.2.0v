@@ -1,0 +1,26 @@
+Training v3 on cpu with 4 CPU threads
+Downloading PhiUSIIL from https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip ...
+Saved .test-tmp\aegis-uci\PhiUSIIL_Phishing_URL_Dataset.csv
+Read 235795 rows -> 219036 unique hostnames (84244 phishing, 134792 legitimate); dropped 58 hostnames with conflicting labels.
+Label check passed: 2/3 anchor sites legitimate.
+Training member 1/1: 11062 hostnames, 27010 parameters
+epoch 1/6  train_loss=0.5934  val_loss=0.4740  (13.0s)
+epoch 2/6  train_loss=0.4731  val_loss=0.4204  (13.3s)
+epoch 3/6  train_loss=0.4391  val_loss=0.3945  (13.6s)
+epoch 4/6  train_loss=0.4278  val_loss=0.3863  (13.3s)
+epoch 5/6  train_loss=0.4143  val_loss=0.3814  (12.9s)
+epoch 6/6  train_loss=0.4141  val_loss=0.3798  (12.1s)
+Using epoch 6 (lowest validation loss 0.3798)
+
+=== Test-set results (never used for training or threshold choice) ===
+CNN3-HOST      precision=99.02% recall=60.43% FPR=0.37% ROC-AUC=0.9011 (threshold 0.877)
+BASE-HOSTFEAT  precision=98.02% recall=33.99% FPR=0.42% ROC-AUC=0.7893 (threshold 0.881)
+Release gate: FAILED   numpy/torch parity: 1.32e-06   inference: 1.68 ms/hostname
+
+Artifact: D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.test-tmp\aegis-v3\url_cnn.json
+SHA-256:  a2ca56919b8d6f9c3b28594da8de8ceec6b419d7a5aaa00571e80f71f3c92c02
+To use it, set in .env (or your terminal) and restart the API/worker:
+  ML_CNN_ARTIFACT_PATH=D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.test-tmp\aegis-v3\url_cnn.json
+  ML_CNN_ARTIFACT_SHA256=a2ca56919b8d6f9c3b28594da8de8ceec6b419d7a5aaa00571e80f71f3c92c02
+  ML_CNN_ALLOW_UNGATED=true   # needed because the gate failed (local testing only)
+  ML_RESEARCH_RESULTS=D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.test-tmp\aegis-v3\results.json   # Research page

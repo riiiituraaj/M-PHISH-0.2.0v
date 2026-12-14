@@ -1,0 +1,9 @@
+# Licensing and dependencies
+
+The supplied snapshot contains no top-level project license grant. No distribution authorization is inferred. Establish code, icon, sample, brand and publication rights before sharing a build. Confirm every notice and source obligation with the operator.
+
+The dashboard uses Next.js, React and Lucide. The Python service uses FastAPI, Starlette, Pydantic, SQLAlchemy, Alembic, RQ, Redis client, tldextract and ReportLab among others. The extension uses TypeScript, Chrome type declarations and esbuild for development. Tests use Playwright and Chromium. Offline research includes NumPy, scikit-learn and XGBoost.
+
+The generated artifacts/release/0.4.0/sbom.json inventories pinned Python and npm packages, including optional and development dependencies. Preserve original license and attribution files from the exact distributions. Verify browser, Public Suffix List, container images, OS libraries, fonts and any future models and datasets separately. This inventory is preliminary and does not establish a right to redistribute. No external training corpus is included.
+
+The dashboard bundles Manrope and Instrument Serif through Fontsource. Preserve the [Manrope](docs/licenses/manrope-OFL.txt) and [Instrument Serif](docs/licenses/instrument-serif-OFL.txt) license notices. The hostname research used [Prasad and Chandra, PhiUSIIL Phishing URL Dataset, UCI 2024](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset), DOI 10.24432/C5Z90W, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Hostnames were normalized, deduplicated, sampled, relabeled and grouped for offline evaluation. The separate local dual-head CNN experiment also used ten transformed HTML measurements per deduplicated hostname. Its [research package](artifacts/cnn/README.md) contains numeric weights and aggregate results. Source rows are excluded. No permission for public redistribution of the project or weights is assumed.

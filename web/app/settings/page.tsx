@@ -1,0 +1,245 @@
+﻿"use client";
+import { FormEvent, useEffect, useState } from "react";
+import {
+  getSettings,
+  pairExtension,
+  request,
+  saveSettings,
+  Settings,
+} from "../../lib/api";
+import { ErrorNotice, RequireSession, useSession } from "../../components/auth";
+export default function SettingsPage() {
+  const { user } = useSession();
+  const [values, setValues] = useState<Settings | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [saved, setSaved] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [extensionId, setExtensionId] = useState("");
+  const [code, setCode] = useState("");
+  const [expiry, setExpiry] = useState(0);
+  useEffect(() => {
+    if (user) getSettings().then(setValues).catch(setError);
+  }, [user]);
+  useEffect(() => {
+    if (!expiry) return;
+    const timer = setTimeout(
+      () => {
+        setCode("");
+        setExpiry(0);
+      },
+      Math.max(0, expiry - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [expiry]);
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    if (!values) return;
+    setBusy(true);
+    setError(null);
+    setSaved("");
+    try {
+      setValues(await saveSettings(values));
+      setSaved("Preferences saved to your account.");
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function pair(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await pairExtension(extensionId.trim());
+      setCode(result.code);
+      setExpiry(Date.now() + result.expires_in * 1000);
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function remove() {
+    if (
+      !window.confirm(
+        "Permanently delete this account, its sessions and stored investigations?",
+      )
+    )
+      return;
+    setBusy(true);
+    try {
+      await request("/api/v1/auth/account", { method: "DELETE" });
+      window.location.assign("/signin");
+    } catch (e) {
+      setError(e);
+      setBusy(false);
+    }
+  }
+  return (
+    <RequireSession>
+      <main className="settings-page">
+        <div className="section-head">
+          <div>
+            <div className="eyebrow">Account preferences</div>
+            <h1>Settings</h1>
+            <p>{user?.email}</p>
+          </div>
+        </div>
+        <ErrorNotice error={error} />
+        <div className="settings-grid">
+          <section className="surface setting-card">
+            <h2>Privacy and reports</h2>
+            {!values ? (
+              <p role="status">Loading preferences…</p>
+            ) : (
+              <form className="stack-form" onSubmit={save}>
+                <label>
+                  Explanation detail
+                  <select
+                    value={values.knowledge_level}
+                    onChange={(e) =>
+                      setValues({ ...values, knowledge_level: e.target.value })
+                    }
+                  >
+                    {["simple", "standard", "technical"].map((v) => (
+                      <option key={v}>{v}</option>
+                    ))}
+                  </select>
+                </label>
+                {(
+                  [
+                    ["history_enabled", "Save investigations to history"],
+                    [
+                      "ai_enabled",
+                      "Allow an optional AI service to select evidence",
+                    ],
+                    ["notifications_enabled", "Show scan completion notices"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <label className="choice" key={key}>
+                    <input
+                      type="checkbox"
+                      checked={values[key]}
+                      onChange={(e) =>
+                        setValues({ ...values, [key]: e.target.checked })
+                      }
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+                <p className="subtle">
+                  No-history scans are temporarily retained for up to one hour
+                  so their results can be retrieved. AI selection is optional
+                  and requires an operator-configured provider. Completion
+                  notices apply in this dashboard. Browser protection and
+                  browser notifications are controlled separately in the
+                  extension.
+                </p>
+                <label>
+                  History retention (days)
+                  <input
+                    type="number"
+                    min={1}
+                    max={30}
+                    value={values.retention_days}
+                    onChange={(e) =>
+                      setValues({
+                        ...values,
+                        retention_days: Number(e.target.value),
+                      })
+                    }
+                  />
+                </label>
+                <button className="primary-action" disabled={busy}>
+                  Save preferences
+                </button>
+                <p role="status">{saved}</p>
+              </form>
+            )}
+          </section>
+          <section className="surface setting-card">
+            <h2>Browser protection</h2>
+            <p>
+              Start in extension settings and select Connect account. Signing
+              out here revokes access for all your extensions.
+            </p>
+            <button
+              className="secondary-action"
+              disabled={busy}
+              onClick={async () => {
+                try {
+                  await request("/api/v1/browser/connections", {
+                    method: "DELETE",
+                  });
+                  setSaved("Browser access revoked.");
+                } catch (e) {
+                  setError(e);
+                }
+              }}
+            >
+              Revoke browser access
+            </button>
+            {process.env.NEXT_PUBLIC_DEVELOPER_MODE === "true" && (
+              <details>
+                <summary>Advanced developer pairing</summary>
+                <h2>Pair your Chromium extension</h2>
+                <p>
+                  Copy the extension ID from Chrome’s Extensions page. The
+                  operator must approve that ID for this service. A pairing code
+                  is single use and expires after five minutes.
+                </p>
+                <form className="stack-form" onSubmit={pair}>
+                  <label>
+                    Extension ID
+                    <input
+                      required
+                      pattern="[a-p]{32}"
+                      minLength={32}
+                      maxLength={32}
+                      autoComplete="off"
+                      value={extensionId}
+                      onChange={(e) => setExtensionId(e.target.value)}
+                    />
+                  </label>
+                  <button className="primary-action" disabled={busy}>
+                    Create pairing code
+                  </button>
+                  {code && (
+                    <label>
+                      Single-use code (keep private)
+                      <input
+                        aria-label="Pairing code"
+                        readOnly
+                        value={code}
+                        onFocus={(e) => e.target.select()}
+                      />
+                      <small>
+                        Expires {new Date(expiry).toLocaleTimeString()}. Paste
+                        into the extension Options page.
+                      </small>
+                    </label>
+                  )}
+                </form>
+              </details>
+            )}
+          </section>
+          <section className="surface setting-card">
+            <h2>Delete account</h2>
+            <p>
+              Delete the account and its stored investigations and revoke
+              sessions. Backup expiry follows the operator’s retention policy.
+            </p>
+            <button
+              className="secondary-action"
+              disabled={busy}
+              onClick={() => void remove()}
+            >
+              Delete my account
+            </button>
+          </section>
+        </div>
+      </main>
+    </RequireSession>
+  );
+}

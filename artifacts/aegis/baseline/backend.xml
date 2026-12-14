@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="3" failures="0" skipped="0" tests="3" time="4.907" timestamp="2026-12-14T01:51:09.694959+05:30" hostname="Ritu-Laptop"><testcase classname="" name="backend.tests.test_hostname_feeds" time="0.000"><error message="collection failure">ImportError while importing test module 'D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\backend\tests\test_hostname_feeds.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\test_hostname_feeds.py:11: in &lt;module&gt;
+    from backend.app.services.ml import hostname_feeds as feeds
+backend\app\services\ml\hostname_feeds.py:40: in &lt;module&gt;
+    from .train_url_cnn import hostname_of
+backend\app\services\ml\train_url_cnn.py:50: in &lt;module&gt;
+    from .url_cnn import (
+backend\app\services\ml\url_cnn.py:51: in &lt;module&gt;
+    from ..observations import host_parts
+E   ImportError: cannot import name 'host_parts' from 'backend.app.services.observations' (D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\backend\app\services\observations.py)</error></testcase><testcase classname="" name="backend.tests.test_url_cnn" time="0.000"><error message="collection failure">ImportError while importing test module 'D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\backend\tests\test_url_cnn.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\test_url_cnn.py:8: in &lt;module&gt;
+    from backend.app.services.ml import url_cnn
+backend\app\services\ml\url_cnn.py:51: in &lt;module&gt;
+    from ..observations import host_parts
+E   ImportError: cannot import name 'host_parts' from 'backend.app.services.observations' (D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\backend\app\services\observations.py)</error></testcase><testcase classname="" name="backend.tests.test_url_cnn_training" time="0.000"><error message="collection failure">ImportError while importing test module 'D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\backend\tests\test_url_cnn_training.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\test_url_cnn_training.py:10: in &lt;module&gt;
+    from backend.app.services.ml import train_url_cnn as training
+backend\app\services\ml\train_url_cnn.py:50: in &lt;module&gt;
+    from .url_cnn import (
+backend\app\services\ml\url_cnn.py:51: in &lt;module&gt;
+    from ..observations import host_parts
+E   ImportError: cannot import name 'host_parts' from 'backend.app.services.observations' (D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\backend\app\services\observations.py)</error></testcase></testsuite></testsuites>

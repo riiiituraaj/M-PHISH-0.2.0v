@@ -1,0 +1,5 @@
+{
+  "name": "m-phish-workspace",
+  "private": true,
+  "scripts": {"verify": "python scripts/verify.py"}
+}

@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-13T20:50:49.616608+00:00",
+  "scope": "In-process origin-only quick_check; no HTTP, authentication, queue, collection or ML; not production capacity.",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "python": "3.12.6",
+  "concurrency": 1,
+  "warmup": 10,
+  "samples": 1000,
+  "milliseconds": {
+    "median": 0.03980001201853156,
+    "p95": 0.09849999332800508,
+    "p99": 0.18550001550465822
+  }
+}

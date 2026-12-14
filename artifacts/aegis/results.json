@@ -1,0 +1,311 @@
+{
+  "schema_version": "evaluation-v2",
+  "created_at": "2026-12-13T20:26:43.344413+00:00",
+  "provenance": {
+    "source": "PhiUSIIL Phishing URL Dataset, UCI Machine Learning Repository (id 967), Prasad & Chandra (2024), doi:10.24432/C5Z90W",
+    "license": "CC BY 4.0",
+    "usage_permission": "CC BY 4.0 permits use with attribution; verify terms for your use.",
+    "label_methodology": "Labels as published by the dataset authors; reduced to hostname.",
+    "dataset_version": "phiusiil-a236549cd369",
+    "collected_at": "2026-12-13T20:25:18.354546+00:00",
+    "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "kind": "real_labelled",
+    "file": "PhiUSIIL_Phishing_URL_Dataset.csv",
+    "rows_used": 20000,
+    "label_mapping": {
+      "legitimate": "1",
+      "phishing": "0"
+    },
+    "truncated_hostnames": 0
+  },
+  "experiments": [
+    {
+      "accuracy": 0.8465070514922926,
+      "precision": 0.9901547116736991,
+      "recall": 0.6042918454935622,
+      "f1": 0.7505330490405118,
+      "roc_auc": 0.9010615711252654,
+      "pr_auc": 0.8977690799995218,
+      "brier_score": 0.10289798566757184,
+      "false_positive_rate": 0.0037154989384288748,
+      "false_negative_rate": 0.39570815450643776,
+      "confusion_matrix": {
+        "tn": 1877,
+        "fp": 7,
+        "fn": 461,
+        "tp": 704
+      },
+      "precision_interval_95": [
+        0.979818454421254,
+        0.995222922095816
+      ],
+      "recall_interval_95": [
+        0.5759132422360012,
+        0.6319849274996749
+      ],
+      "fpr_interval_95": [
+        0.0018009483475305969,
+        0.007649770481284306
+      ],
+      "support": {
+        "benign": 1884,
+        "phishing": 1165
+      },
+      "reliability_bins": {
+        "mean_prediction": [
+          0.055686003588981056,
+          0.15911031741456833,
+          0.23220081813984297,
+          0.33842399222645136,
+          0.4530140511414082,
+          0.5461907424308592,
+          0.6408671240163732,
+          0.7437435582024006,
+          0.8500116322195362,
+          0.9829198921613734
+        ],
+        "observed_fraction": [
+          0.055205047318611984,
+          0.1603415559772296,
+          0.2696078431372549,
+          0.42028985507246375,
+          0.525,
+          0.7096774193548387,
+          0.6129032258064516,
+          0.7352941176470589,
+          0.8653846153846154,
+          0.9913793103448276
+        ]
+      },
+      "threshold": 0.8774765916733338,
+      "experiment_id": "CNN3-HOST",
+      "name": "v3 residual char-CNN x1: hostname characters + domain roles",
+      "feature_groups": [
+        "Hostname characters"
+      ],
+      "split_support": {
+        "train": 11062,
+        "calibration": 3024,
+        "validation": 2865,
+        "test": 3049
+      },
+      "dataset_kind": "real_labelled",
+      "dataset_version": "phiusiil-a236549cd369",
+      "hypothesis_confirmed": "Measured comparison only; no causal claim.",
+      "num_features": 253,
+      "model_family": "masked_gated_char_cnn",
+      "parameters": 27010,
+      "ensemble_members": 1,
+      "best_epochs": [
+        6
+      ],
+      "inference_latency_ms": 1.6787829500099178,
+      "latency_scope": "numpy single-hostname inference averaged over test sample",
+      "release_gate": "failed",
+      "numpy_torch_max_logit_difference": 1.3160675127465993e-06,
+      "validation_metrics": {
+        "accuracy": 0.8296684118673647,
+        "precision": 0.9839285714285714,
+        "recall": 0.5349514563106796,
+        "f1": 0.6930817610062893,
+        "roc_auc": 0.8686458030210842,
+        "pr_auc": 0.8533010052220007,
+        "brier_score": 0.11913217379714218,
+        "false_positive_rate": 0.004904632152588556,
+        "false_negative_rate": 0.4650485436893204,
+        "confusion_matrix": {
+          "tn": 1826,
+          "fp": 9,
+          "fn": 479,
+          "tp": 551
+        },
+        "precision_interval_95": [
+          0.9697409500815404,
+          0.9915221701111876
+        ],
+        "recall_interval_95": [
+          0.5044175385081512,
+          0.5652256349065915
+        ],
+        "fpr_interval_95": [
+          0.0025824934220650647,
+          0.00929534341695298
+        ],
+        "support": {
+          "benign": 1835,
+          "phishing": 1030
+        },
+        "reliability_bins": {
+          "mean_prediction": [
+            0.055333038954531726,
+            0.16081599358372506,
+            0.23423063236048489,
+            0.3424244685987426,
+            0.4504288567723,
+            0.5568632317477893,
+            0.6516359519374001,
+            0.7385606558457121,
+            0.8590810759773473,
+            0.9839361666089192
+          ],
+          "observed_fraction": [
+            0.06741573033707865,
+            0.1794871794871795,
+            0.30839002267573695,
+            0.3283582089552239,
+            0.38235294117647056,
+            0.48717948717948717,
+            0.7096774193548387,
+            0.7407407407407407,
+            0.8478260869565217,
+            0.9852670349907919
+          ]
+        },
+        "threshold": 0.8774765916733338
+      },
+      "validation_gate": "failed"
+    },
+    {
+      "accuracy": 0.7451623483109217,
+      "precision": 0.9801980198019802,
+      "recall": 0.33991416309012873,
+      "f1": 0.5047801147227533,
+      "roc_auc": 0.7892876994432447,
+      "pr_auc": 0.7915857546466027,
+      "brier_score": 0.15387763024810255,
+      "false_positive_rate": 0.004246284501061571,
+      "false_negative_rate": 0.6600858369098712,
+      "confusion_matrix": {
+        "tn": 1876,
+        "fp": 8,
+        "fn": 769,
+        "tp": 396
+      },
+      "precision_interval_95": [
+        0.9614174439114506,
+        0.9899326251127548
+      ],
+      "recall_interval_95": [
+        0.3132798647335608,
+        0.3676007224622942
+      ],
+      "fpr_interval_95": [
+        0.0021532162273893065,
+        0.008356913597330606
+      ],
+      "support": {
+        "benign": 1884,
+        "phishing": 1165
+      },
+      "reliability_bins": {
+        "mean_prediction": [
+          0.16175746174881298,
+          0.2328812709428667,
+          0.3491154417029963,
+          0.4421086758498351,
+          0.5519654179457533,
+          0.651526320219016,
+          0.7432669577466261,
+          0.8606526658780957,
+          0.9843525107195816
+        ],
+        "observed_fraction": [
+          0.19435975609756098,
+          0.2,
+          0.23636363636363636,
+          0.4681818181818182,
+          0.6938775510204082,
+          0.6161616161616161,
+          0.7448979591836735,
+          0.92,
+          0.986737400530504
+        ]
+      },
+      "threshold": 0.8808882420332471,
+      "experiment_id": "BASE-HOSTFEAT",
+      "name": "logistic: length/dots/hyphens/digits/.com",
+      "feature_groups": [
+        "Hostname characters"
+      ],
+      "split_support": {
+        "train": 11062,
+        "calibration": 3024,
+        "validation": 2865,
+        "test": 3049
+      },
+      "dataset_kind": "real_labelled",
+      "dataset_version": "phiusiil-a236549cd369",
+      "hypothesis_confirmed": "Measured comparison only; no causal claim.",
+      "num_features": 5,
+      "model_family": "logistic",
+      "release_gate": "baseline_only"
+    }
+  ],
+  "shortcut_findings_train_only": [],
+  "release_targets": {
+    "precision_lower_95": 0.95,
+    "recall_lower_95": 0.9,
+    "fpr_upper_95": 0.01
+  },
+  "model_sha256": "a2ca56919b8d6f9c3b28594da8de8ceec6b419d7a5aaa00571e80f71f3c92c02",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.6"
+  },
+  "dependencies": {
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.4"
+  },
+  "training_config": {
+    "download_phiusiil": ".test-tmp/aegis-uci",
+    "csv": null,
+    "synthetic_smoke": false,
+    "output": ".test-tmp/aegis-v3",
+    "url_column": "URL",
+    "label_column": "label",
+    "legit_label": "1",
+    "phishing_label": "0",
+    "max_rows": 20000,
+    "arch": "v3",
+    "epochs": 6,
+    "batch_size": 128,
+    "lr": 0.002,
+    "max_length": 253,
+    "embedding_dim": 32,
+    "hidden": 64,
+    "dropout": 0.3,
+    "seed": 42,
+    "device": "cpu",
+    "threads": 4,
+    "class_weight": "none",
+    "reuse_splits": null,
+    "filters": 64,
+    "kernel_sizes": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "channels": 32,
+    "kernel_size": 5,
+    "dilations": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "ensemble": 1,
+    "weight_decay": 0.0001,
+    "patience": 5,
+    "char_dropout": 0.1,
+    "label_smoothing": 0.05,
+    "ema_decay": 0.999,
+    "resolved_device": "cpu"
+  },
+  "limitations": [
+    "Hostname-only model: page content, paths and behaviour are not seen.",
+    "Random grouped holdout by registrable domain; temporal generalization is untested.",
+    "Public URL datasets contain collection artifacts; check shortcut findings and the trivial-feature baseline before trusting headline accuracy."
+  ]
+}

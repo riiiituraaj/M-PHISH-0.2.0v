@@ -1,0 +1,47 @@
+npm notice run m-phish-extension@0.3.0 package
+npm notice run npm run typecheck && npm run test && npm run build && node scripts/build.cjs local && python scripts/package.py local
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> m-phish-extension@0.3.0 typecheck
+> tsc --noEmit
+
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> m-phish-extension@0.3.0 test
+> node tests/run.cjs
+
+✔ origin-only redaction removes paths, queries, fragments and rejects credentials (1.5761ms)
+✔ backend accepts exact HTTPS origins and localhost development only (0.3027ms)
+✔ unknown local check never certifies safety or returns probability (0.3877ms)
+✔ observations allow categories and redacted origins, never values or arbitrary fields (0.4232ms)
+✔ action details strip credential values and unknown properties (0.2204ms)
+✔ HTML escaping prevents attribute and text injection (0.2617ms)
+✔ exclusions match exact origins, expire and never suffix-match (0.2568ms)
+✔ callback checks exact redirect, state and unambiguous one-use code (0.6739ms)
+✔ paused protection blocks interaction requests and outbound traffic (11.5884ms)
+✔ local mode never contacts service and remains partial (7.605ms)
+✔ broker rejects wrong sender, frame, document and URL relationship (8.2976ms)
+✔ network failure explicitly reports unavailable without safety assertion (8.2063ms)
+✔ payloads contain only allowed observations and redacted origins (8.3303ms)
+✔ unknown interaction action never becomes an arbitrary network relay (7.8559ms)
+✔ a worker restart keeps session data and still checks the current document (8.9976ms)
+✔ expired session cannot send observations (7.9095ms)
+✔ late responses after a document change are stale (8.0004ms)
+✔ lost browser session restores local review before startup cleanup (6.4217ms)
+✔ a different configured service never inherits cloud checks (7.3178ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 218.8827
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> m-phish-extension@0.3.0 build
+> node scripts/build.cjs
+
+Extension build developer
+Extension build local
+Verified m-phish-0.3.0-local.zip SHA256 642d6a5ce6a2ceb25eadaf3260536e4469eb2e088d3c9651a7f8313b65e08084

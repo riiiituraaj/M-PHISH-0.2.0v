@@ -1,0 +1,118 @@
+{
+  "recorded_at": "2026-12-14T05:36:28.995645+00:00",
+  "results": [
+    {
+      "command": [
+        "D:\\M-PHISH-0.2.0v\\M-PHISH-0.2.0v\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "install",
+        "-r",
+        "backend/requirements-dev.lock"
+      ],
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "D:\\M-PHISH-0.2.0v\\M-PHISH-0.2.0v\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "install",
+        "-r",
+        "backend/requirements-cnn.lock"
+      ],
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "ci"
+      ],
+      "cwd": "web",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "ci"
+      ],
+      "cwd": "extension",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "D:\\M-PHISH-0.2.0v\\M-PHISH-0.2.0v\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "backend/app",
+        "backend/tests"
+      ],
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "D:\\M-PHISH-0.2.0v\\M-PHISH-0.2.0v\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "backend/app",
+        "backend/tests"
+      ],
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "D:\\M-PHISH-0.2.0v\\M-PHISH-0.2.0v\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "backend/tests",
+        "research/hostname_cnn/tests",
+        "-q",
+        "--junitxml=D:\\M-PHISH-0.2.0v\\M-PHISH-0.2.0v\\artifacts\\verification\\backend.xml"
+      ],
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "test"
+      ],
+      "cwd": "web",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "web",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "run",
+        "build"
+      ],
+      "cwd": "web",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "run",
+        "package"
+      ],
+      "cwd": "extension",
+      "exit_code": 0
+    }
+  ]
+}

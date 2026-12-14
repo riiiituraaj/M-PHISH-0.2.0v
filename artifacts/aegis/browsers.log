@@ -1,0 +1,12 @@
+{
+Traceback (most recent call last):
+  "completed": false,
+  "checks": [],
+  "single_run": {},
+  "environment": "Local Chromium, SQLite, FastAPI, direct job subprocess. No remote collection or Redis."
+}
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\scripts\browser_check.py", line 390, in <module>
+    main()
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\scripts\browser_check.py", line 63, in main
+    sock.bind(("127.0.0.1", port))
+OSError: [WinError 10048] Only one usage of each socket address (protocol/network address/port) is normally permitted

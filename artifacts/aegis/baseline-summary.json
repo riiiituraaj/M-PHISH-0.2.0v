@@ -1,0 +1,42 @@
+{
+  "scope": "Pre-change local build in the installed environment. Original command logs retained outside the review ZIP under artifacts/aegis/baseline.",
+  "backend": {
+    "status": "collection failed",
+    "reason": "missing host_parts import in observations.py",
+    "affected": [
+      "test_hostname_feeds",
+      "test_url_cnn",
+      "test_url_cnn_training"
+    ]
+  },
+  "web": {
+    "unit_pass": 9,
+    "type_check": "passed",
+    "build": "passed"
+  },
+  "extension": {
+    "unit_pass": 19,
+    "type_check": "passed"
+  },
+  "existing_030_archive": {
+    "members": 199,
+    "trained_cnn": false
+  },
+  "initial_counts": {
+    ".venv": 13966,
+    "web": 12923,
+    ".test-tmp": 4513,
+    "extension": 219,
+    "backend": 154,
+    "artifacts": 83,
+    ".private": 58,
+    "research": 37,
+    "docs": 21,
+    "scripts": 10,
+    ".ruff_cache": 8,
+    "data": 8,
+    ".pytest_cache": 5,
+    ".vscode": 4,
+    "deploy": 4
+  }
+}

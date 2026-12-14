@@ -1,0 +1,19 @@
+npm notice run test
+npm notice run node --test tests/*.test.mjs
+✔ missing model outputs remain unavailable rather than 0% (1.438ms)
+✔ URL normalization rejects credential URLs and non-public input (0.8446ms)
+✔ authenticated reads include cookies and prevent caching (33.1211ms)
+✔ expired sessions preserve HTTP status and request correlation (1.3033ms)
+✔ provider outage rejects instead of returning a reassuring report (0.6897ms)
+✔ explicit visual consent and pagination filters reach intended API routes (3.2916ms)
+✔ account-free address checks drop private paths without contacting the API (0.4997ms)
+✔ opt-in receipt contains only approved fields and deterministic unsigned checksum (4.5358ms)
+✔ expired reports, demo and absent references cannot generate receipts (0.731ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 741.533

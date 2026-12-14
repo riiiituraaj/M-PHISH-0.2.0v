@@ -1,0 +1,21 @@
+{
+  "completed": true,
+  "checks": [
+    "local account creation on migrated SQLite",
+    "real sign-in",
+    "real dashboard, API, direct worker without Redis or collector, missing observations",
+    "technical details with graph",
+    "actual experimental CNN visible only in technical details and excluded from decisions",
+    "opt-in minimized receipt download",
+    "real web approval and API exchange with intercepted test callback, no extension",
+    "dashboard revocation",
+    "dashboard account deletion and session invalidation"
+  ],
+  "single_run": {
+    "browser_startup_ms": 641.5,
+    "one_authenticated_quick_http_ms": 296.4,
+    "dashboard_to_history_heading_ms": 177.4,
+    "job_subprocess_ms": 2516.2
+  },
+  "environment": "Local Chromium, SQLite, FastAPI, direct job subprocess. No remote collection or Redis."
+}

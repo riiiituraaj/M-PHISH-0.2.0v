@@ -1,0 +1,393 @@
+{
+  "offline_comparison": {
+    "scope": "Same accepted test hosts. HTTPS origins only. A rule flag requests further review. Unflagged is inconclusive. Union is hypothetical, never applied to users.",
+    "quick_review": {
+      "legitimate_unflagged": 1884,
+      "legitimate_flagged": 0,
+      "phishing_unflagged": 1160,
+      "phishing_flagged": 5,
+      "fraction_phishing_flagged": 0.004291845493562232,
+      "fraction_legitimate_flagged": 0.0
+    },
+    "cnn_threshold": {
+      "legitimate_unflagged": 1877,
+      "legitimate_flagged": 7,
+      "phishing_unflagged": 461,
+      "phishing_flagged": 704,
+      "fraction_phishing_flagged": 0.6042918454935622,
+      "fraction_legitimate_flagged": 0.0037154989384288748
+    },
+    "hypothetical_either": {
+      "legitimate_unflagged": 1877,
+      "legitimate_flagged": 7,
+      "phishing_unflagged": 459,
+      "phishing_flagged": 706,
+      "fraction_phishing_flagged": 0.6060085836909871,
+      "fraction_legitimate_flagged": 0.0037154989384288748
+    }
+  },
+  "scope": "CPU, one experimental v3 model. Retrospective held-out test. No live requests or threshold tuning.",
+  "checksum": "a2ca56919b8d6f9c3b28594da8de8ceec6b419d7a5aaa00571e80f71f3c92c02",
+  "train_test_domain_overlap": 0,
+  "memberships": 20000,
+  "registered_domain_groups": 18742,
+  "accepted": 3049,
+  "abstentions": 0,
+  "accepted_fraction": 1.0,
+  "accepted_confusion": {
+    "tn": 1877,
+    "fp": 7,
+    "fn": 461,
+    "tp": 704
+  },
+  "precision_recall_samples": [
+    {
+      "precision": 0.38209248934076745,
+      "recall": 1.0
+    },
+    {
+      "precision": 0.3869146462969113,
+      "recall": 1.0
+    },
+    {
+      "precision": 0.3916554508748318,
+      "recall": 0.9991416309012876
+    },
+    {
+      "precision": 0.3960463531015678,
+      "recall": 0.9974248927038627
+    },
+    {
+      "precision": 0.4013816925734024,
+      "recall": 0.9974248927038627
+    },
+    {
+      "precision": 0.4063703185159258,
+      "recall": 0.9965665236051502
+    },
+    {
+      "precision": 0.41163946061036194,
+      "recall": 0.9957081545064378
+    },
+    {
+      "precision": 0.4166966534724721,
+      "recall": 0.9939914163090129
+    },
+    {
+      "precision": 0.421379058737687,
+      "recall": 0.9914163090128756
+    },
+    {
+      "precision": 0.42672094744633604,
+      "recall": 0.9896995708154507
+    },
+    {
+      "precision": 0.43205705705705705,
+      "recall": 0.9879828326180258
+    },
+    {
+      "precision": 0.4380952380952381,
+      "recall": 0.9871244635193133
+    },
+    {
+      "precision": 0.44354215003866976,
+      "recall": 0.984549356223176
+    },
+    {
+      "precision": 0.4497645211930926,
+      "recall": 0.9836909871244636
+    },
+    {
+      "precision": 0.4563571143882025,
+      "recall": 0.9828326180257511
+    },
+    {
+      "precision": 0.4613516794819911,
+      "recall": 0.9785407725321889
+    },
+    {
+      "precision": 0.46587171052631576,
+      "recall": 0.9725321888412017
+    },
+    {
+      "precision": 0.47179272879231093,
+      "recall": 0.9690987124463519
+    },
+    {
+      "precision": 0.4781316348195329,
+      "recall": 0.9665236051502146
+    },
+    {
+      "precision": 0.483160621761658,
+      "recall": 0.9605150214592275
+    },
+    {
+      "precision": 0.48990342405618964,
+      "recall": 0.9579399141630901
+    },
+    {
+      "precision": 0.49620366234926305,
+      "recall": 0.9536480686695279
+    },
+    {
+      "precision": 0.5022727272727273,
+      "recall": 0.9484978540772532
+    },
+    {
+      "precision": 0.5083256244218316,
+      "recall": 0.9433476394849786
+    },
+    {
+      "precision": 0.5157795572303344,
+      "recall": 0.9399141630901288
+    },
+    {
+      "precision": 0.5223021582733813,
+      "recall": 0.934763948497854
+    },
+    {
+      "precision": 0.5278592375366569,
+      "recall": 0.927038626609442
+    },
+    {
+      "precision": 0.5336322869955157,
+      "recall": 0.91931330472103
+    },
+    {
+      "precision": 0.5424073133570341,
+      "recall": 0.9167381974248927
+    },
+    {
+      "precision": 0.550259067357513,
+      "recall": 0.911587982832618
+    },
+    {
+      "precision": 0.5581395348837209,
+      "recall": 0.9064377682403434
+    },
+    {
+      "precision": 0.5650296815974096,
+      "recall": 0.8987124463519314
+    },
+    {
+      "precision": 0.5733186328555678,
+      "recall": 0.8927038626609443
+    },
+    {
+      "precision": 0.5822072072072072,
+      "recall": 0.8875536480686695
+    },
+    {
+      "precision": 0.5912492803684514,
+      "recall": 0.8815450643776824
+    },
+    {
+      "precision": 0.5997645673925839,
+      "recall": 0.8746781115879828
+    },
+    {
+      "precision": 0.6102409638554217,
+      "recall": 0.8695278969957082
+    },
+    {
+      "precision": 0.6230721776681061,
+      "recall": 0.8669527896995708
+    },
+    {
+      "precision": 0.6336070751737208,
+      "recall": 0.8609442060085837
+    },
+    {
+      "precision": 0.6457253886010362,
+      "recall": 0.855793991416309
+    },
+    {
+      "precision": 0.6553784860557769,
+      "recall": 0.8472103004291845
+    },
+    {
+      "precision": 0.6666666666666666,
+      "recall": 0.8394849785407725
+    },
+    {
+      "precision": 0.6773967809657103,
+      "recall": 0.8309012875536481
+    },
+    {
+      "precision": 0.6935251798561151,
+      "recall": 0.8274678111587983
+    },
+    {
+      "precision": 0.7105847520355293,
+      "recall": 0.8240343347639485
+    },
+    {
+      "precision": 0.7288651942117289,
+      "recall": 0.8214592274678112
+    },
+    {
+      "precision": 0.7456828885400314,
+      "recall": 0.8154506437768241
+    },
+    {
+      "precision": 0.7564724919093851,
+      "recall": 0.8025751072961373
+    },
+    {
+      "precision": 0.7719298245614035,
+      "recall": 0.7931330472103004
+    },
+    {
+      "precision": 0.7901554404145078,
+      "recall": 0.7854077253218884
+    },
+    {
+      "precision": 0.8089285714285714,
+      "recall": 0.7776824034334764
+    },
+    {
+      "precision": 0.8307123034227567,
+      "recall": 0.7708154506437769
+    },
+    {
+      "precision": 0.8494726749760306,
+      "recall": 0.7605150214592274
+    },
+    {
+      "precision": 0.8675298804780877,
+      "recall": 0.7476394849785408
+    },
+    {
+      "precision": 0.8880829015544042,
+      "recall": 0.7356223175965665
+    },
+    {
+      "precision": 0.9093851132686084,
+      "recall": 0.7236051502145923
+    },
+    {
+      "precision": 0.9268018018018018,
+      "recall": 0.7064377682403433
+    },
+    {
+      "precision": 0.9470588235294117,
+      "recall": 0.6909871244635193
+    },
+    {
+      "precision": 0.9593094944512947,
+      "recall": 0.6678111587982832
+    },
+    {
+      "precision": 0.9753886010362695,
+      "recall": 0.6463519313304721
+    },
+    {
+      "precision": 0.9836512261580381,
+      "recall": 0.6197424892703862
+    },
+    {
+      "precision": 0.9928057553956835,
+      "recall": 0.592274678111588
+    },
+    {
+      "precision": 0.9984779299847792,
+      "recall": 0.5630901287553648
+    },
+    {
+      "precision": 0.9983818770226537,
+      "recall": 0.5296137339055794
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.49699570815450644
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.46437768240343347
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.4309012875536481
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.3982832618025751
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.3648068669527897
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.3313304721030043
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.29871244635193134
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.2652360515021459
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.23261802575107296
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.19914163090128756
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.16566523605150216
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.13304721030042918
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.09957081545064378
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.06695278969957082
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.03347639484978541
+    },
+    {
+      "precision": 1.0,
+      "recall": 0.0
+    }
+  ],
+  "load_with_warmup_ms": 302.625,
+  "process_rss_before_bytes": 139005952,
+  "process_rss_after_bytes": 148279296,
+  "cpu_seconds_inference_loop": 3.4688,
+  "latency_ms": {
+    "median": 1.0642000124789774,
+    "p95": 1.663980004377663
+  },
+  "controlled_investigation": {
+    "origin": "https://example.com/",
+    "trace": {
+      "schema_version": "analyzer-1",
+      "analyzer": "url_cnn",
+      "version": "phiusiil-a236549cd369-charcnn-v3",
+      "scope": "hostname",
+      "status": "research",
+      "duration_ms": 6.679,
+      "evidence_ids": [],
+      "limitations": [
+        "Experimental: this artifact did not pass its release gate (local use only)."
+      ],
+      "calibration": "held-out-platt",
+      "error_category": null,
+      "artifact_sha256": "a2ca56919b8d6f9c3b28594da8de8ceec6b419d7a5aaa00571e80f71f3c92c02"
+    },
+    "decision": "UNKNOWN",
+    "prediction": 0.14411805928859045
+  }
+}

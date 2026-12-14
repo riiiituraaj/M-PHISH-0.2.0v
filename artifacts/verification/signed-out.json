@@ -1,0 +1,22 @@
+{
+  "completed": true,
+  "checks": [
+    "local account creation on migrated SQLite",
+    "real dashboard, API, direct worker without Redis or collector, missing observations",
+    "local protection on first run",
+    "browser-mediated cancellation",
+    "sign-in within Chromium identity window",
+    "actual Chromium identity callback, S256 exchange, separate sharing permission",
+    "session survives actual worker shutdown and restart",
+    "automatic renewal on next website check",
+    "extension disconnect revokes server grant",
+    "dashboard account deletion and session invalidation"
+  ],
+  "single_run": {
+    "browser_plus_worker_ms": 721.1,
+    "one_authenticated_quick_http_ms": 209.5,
+    "dashboard_to_history_heading_ms": 459.3,
+    "job_subprocess_ms": 1865.6
+  },
+  "environment": "Local Chromium, SQLite, FastAPI, direct job subprocess. No remote collection or Redis."
+}

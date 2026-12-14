@@ -1,0 +1,129 @@
+{
+  "wcag_tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "states": [
+    {
+      "label": "home 390",
+      "engine": "4.14.1",
+      "passes": 26,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "home 768",
+      "engine": "4.14.1",
+      "passes": 26,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "home 1440",
+      "engine": "4.14.1",
+      "passes": 26,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "privacy",
+      "engine": "4.14.1",
+      "passes": 20,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "sign-in",
+      "engine": "4.14.1",
+      "passes": 25,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "local result",
+      "engine": "4.14.1",
+      "passes": 26,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "technical report",
+      "engine": "4.14.1",
+      "passes": 28,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "settings",
+      "engine": "4.14.1",
+      "passes": 24,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "research",
+      "engine": "4.14.1",
+      "passes": 24,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "demo",
+      "engine": "4.14.1",
+      "passes": 22,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "mobile report",
+      "engine": "4.14.1",
+      "passes": 27,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "permission denied",
+      "engine": "4.14.1",
+      "passes": 21,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "service outage",
+      "engine": "4.14.1",
+      "passes": 21,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    }
+  ],
+  "scope": "Automated checks of rendered fixtures only. Human review remains required."
+}

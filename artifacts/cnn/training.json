@@ -1,0 +1,14 @@
+{
+  "version": "dual-cnn-1",
+  "seed": 42,
+  "torch": "2.15.0+cpu",
+  "threads": 4,
+  "epochs": 10,
+  "parameters": 32906,
+  "batch_size": 384,
+  "optimizer": "AdamW",
+  "max_lr": 0.003,
+  "weight_decay": 0.001,
+  "loss": "sum of two unweighted binary cross-entropies with logits",
+  "selection": "lowest validation sum BCE"
+}

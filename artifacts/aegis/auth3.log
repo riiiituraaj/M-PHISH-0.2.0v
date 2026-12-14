@@ -1,0 +1,29 @@
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_core_tables, create core investigation tables
+INFO  [alembic.runtime.migration] Running upgrade 0001_core_tables -> 0002_report_payload, add serialized report payload for local compatibility
+INFO  [alembic.runtime.migration] Running upgrade 0002_report_payload -> 0003_investigation_jobs, persist queued investigation lifecycle state
+INFO  [alembic.runtime.migration] Running upgrade 0003_investigation_jobs -> 0004_owned_accounts, Private accounts, expiring sessions and transactional job outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004_owned_accounts -> 0005_extension_grants, Browser grants are independent of legacy developer pairing.
+{
+  "completed": true,
+  "checks": [
+    "local account creation on migrated SQLite",
+    "real dashboard, API, direct worker without Redis or collector, missing observations",
+    "local protection on first run",
+    "browser-mediated cancellation",
+    "sign-in within Chromium identity window",
+    "actual Chromium identity callback, S256 exchange, separate sharing permission",
+    "session survives actual worker shutdown and restart",
+    "automatic renewal on next website check",
+    "extension disconnect revokes server grant",
+    "dashboard account deletion and session invalidation"
+  ],
+  "single_run": {
+    "browser_plus_worker_ms": 714.3,
+    "one_authenticated_quick_http_ms": 204.2,
+    "dashboard_to_history_heading_ms": 488.8,
+    "job_subprocess_ms": 1833.6
+  },
+  "environment": "Local Chromium, SQLite, FastAPI, direct job subprocess. No remote collection or Redis."
+}

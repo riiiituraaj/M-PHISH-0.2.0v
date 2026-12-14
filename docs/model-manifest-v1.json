@@ -1,0 +1,115 @@
+{
+  "alphabet": "abcdefghijklmnopqrstuvwxyz0123456789-._",
+  "best_epochs": [
+    6
+  ],
+  "calibration_intercept": 0.11486537118919653,
+  "calibration_slope": 1.2660995859883715,
+  "channels": 32,
+  "dataset_manifest": {
+    "collected_at": "2026-12-13T20:25:18.354546+00:00",
+    "dataset_version": "phiusiil-a236549cd369",
+    "file": "PhiUSIIL_Phishing_URL_Dataset.csv",
+    "kind": "real_labelled",
+    "label_mapping": {
+      "legitimate": "1",
+      "phishing": "0"
+    },
+    "label_methodology": "Labels as published by the dataset authors; reduced to hostname.",
+    "license": "CC BY 4.0",
+    "rows_used": 20000,
+    "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "source": "PhiUSIIL Phishing URL Dataset, UCI Machine Learning Repository (id 967), Prasad & Chandra (2024), doi:10.24432/C5Z90W",
+    "truncated_hostnames": 0,
+    "usage_permission": "CC BY 4.0 permits use with attribution; verify terms for your use."
+  },
+  "dilations": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "embedding_dim": 32,
+  "feature_version": "hostname-chars-roles-masked-v1",
+  "format": "m-phish-charcnn-v3",
+  "hidden": 64,
+  "kernel_size": 5,
+  "max_length": 253,
+  "model_version": "phiusiil-a236549cd369-charcnn-v3",
+  "release_gate": "failed",
+  "release_targets": {
+    "fpr_upper_95": 0.01,
+    "precision_lower_95": 0.95,
+    "recall_lower_95": 0.9
+  },
+  "threshold": 0.8774765916733338,
+  "tldextract_version": "5.4.0",
+  "schema": "model-manifest-1",
+  "id": "url-char-cnn",
+  "artifact": {
+    "workspace_path": ".test-tmp/aegis-v3/url_cnn.json",
+    "bytes": 146332,
+    "sha256": "a2ca56919b8d6f9c3b28594da8de8ceec6b419d7a5aaa00571e80f71f3c92c02",
+    "distributed": false,
+    "encoding": "bounded JSON with base64 little-endian float32 arrays"
+  },
+  "framework": {
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.4"
+  },
+  "runtime": "NumPy CPU in worker, Python 3.12.6 on Windows x64. PyTorch required for offline training only.",
+  "task": "Hostname lexical phishing classification",
+  "objective": "Unweighted binary cross entropy with logits",
+  "input": {
+    "dtype": "int64",
+    "layout": "N x 2 x 253",
+    "channels": [
+      "character",
+      "domain role"
+    ],
+    "padding": 0,
+    "unknown_character": 1,
+    "first_alphabet_index": 2,
+    "roles": {
+      "subdomain": 1,
+      "registrable_name": 2,
+      "suffix": 3
+    },
+    "normalization": "Extract hostname. Trim, strip trailing dots, lowercase, Python IDNA, drop one leading www. Use offline public suffix snapshot including private suffixes. Right align. Reject invalid or overlength inference hosts."
+  },
+  "output": {
+    "shape": "one scalar per hostname",
+    "raw": "logit z",
+    "raw_probability": "sigmoid(z)",
+    "calibration": "sigmoid(calibration_slope * z + calibration_intercept) fitted on separate calibration split",
+    "positive": 1,
+    "negative": 0,
+    "meaning": "1 phishing, 0 legitimate after source label remapping",
+    "threshold_rule": "calibrated value >= threshold, validation selected"
+  },
+  "resources": {
+    "load_with_warmup_ms": 302.625,
+    "process_rss_before_bytes": 139005952,
+    "process_rss_after_bytes": 148279296,
+    "latency_ms": {
+      "median": 1.0642000124789774,
+      "p95": 1.663980004377663
+    },
+    "cpu_seconds_inference_loop": 3.4688
+  },
+  "evidence": [
+    "artifacts/aegis/results.json",
+    "artifacts/aegis/evaluation.json"
+  ],
+  "validation_gate": "failed",
+  "production_eligible": false,
+  "policy": "Research diagnostic only. Excluded from score and intervention.",
+  "license": "Dataset CC BY 4.0. No distribution authorization assumed for code or weights.",
+  "limitations": [
+    "Hostname-only model: page content, paths and behaviour are not seen.",
+    "Random grouped holdout by registrable domain; temporal generalization is untested.",
+    "Public URL datasets contain collection artifacts; check shortcut findings and the trivial-feature baseline before trusting headline accuracy.",
+    "Recall below gate. Hostnames cannot provide interaction labels or causal attribution."
+  ]
+}

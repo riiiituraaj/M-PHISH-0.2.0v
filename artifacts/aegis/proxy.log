@@ -1,0 +1,27 @@
+waiting for server to start.... done
+server started
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_core_tables, create core investigation tables
+INFO  [alembic.runtime.migration] Running upgrade 0001_core_tables -> 0002_report_payload, add serialized report payload for local compatibility
+INFO  [alembic.runtime.migration] Running upgrade 0002_report_payload -> 0003_investigation_jobs, persist queued investigation lifecycle state
+INFO  [alembic.runtime.migration] Running upgrade 0003_investigation_jobs -> 0004_owned_accounts, Private accounts, expiring sessions and transactional job outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004_owned_accounts -> 0005_extension_grants, Browser grants are independent of legacy developer pairing.
+{
+  "completed": true,
+  "service": {
+    "status": "ok",
+    "service": "m-phish",
+    "version": "0.4.0"
+  },
+  "times": {
+    "home_http_ms": 2081.8,
+    "quick_http_ms": 221.3,
+    "investigation_including_queue_ms": 3621.0
+  },
+  "scope": "Single controlled reserved domain, dashboard HTTP, authenticated quick check, queue, report, origin minimization, cleanup",
+  "assessment_state": "INSUFFICIENT_EVIDENCE"
+}
+waiting for server to shut down.... done
+server stopped
+Verified loopback HTTPS v2.11.9

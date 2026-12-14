@@ -1,0 +1,9 @@
+{
+  "source": "737c647fa0810e7be41048264b3513b8df3b774fe7599fc8169f31d78beac733",
+  "status": "passed",
+  "scope": "extract, fresh venv, locked installs, unit suites, type checks, builds, compare extension ZIP digest",
+  "exit_code": 0,
+  "pip_check": 0,
+  "extension_sha256": "f8f3d88ef7cc0b695eb7c631e2c5a544a79011e8f21fe16de1c61cfc333c6243",
+  "reproduced": true
+}

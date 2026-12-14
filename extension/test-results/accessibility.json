@@ -1,0 +1,48 @@
+{
+  "wcag_tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "states": [
+    {
+      "label": "welcome",
+      "engine": "4.14.1",
+      "passes": 19,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "local-popup",
+      "engine": "4.14.1",
+      "passes": 14,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "form-paused",
+      "engine": "4.14.1",
+      "passes": 10,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "label": "settings",
+      "engine": "4.14.1",
+      "passes": 21,
+      "manual_review": [
+        "color-contrast"
+      ],
+      "violations": []
+    }
+  ],
+  "scope": "Automated checks of rendered fixtures only. Human review remains required."
+}

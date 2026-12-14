@@ -1,0 +1,158 @@
+{
+  "schema_version": "dual-model-manifest-v1",
+  "model_id": "m-phish-dual-cnn",
+  "model_version": "phiusiil-dual-1-wide",
+  "task": "Estimate the published phishing label of a hostname, optionally with passive HTML measurements.",
+  "artifact": "url_cnn.json",
+  "sha256": "63368b16c66ad06bfba73b3f027495257dcd7eb992132a29c6021ca8457eebcf",
+  "framework": "PyTorch CPU training, scikit-learn logistic calibration and optional lexical features, NumPy CPU inference",
+  "versions": {
+    "python": "3.12.6",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "torch": "2.15.0",
+    "scikit-learn": "1.9.1",
+    "tldextract": "5.4.0"
+  },
+  "format": "m-phish-dual-cnn-v1",
+  "feature_version": "hostname-roles-passive-counts-v1",
+  "training": {
+    "version": "dual-cnn-1",
+    "seed": 42,
+    "torch": "2.15.0+cpu",
+    "threads": 4,
+    "epochs": 10,
+    "parameters": 32906,
+    "batch_size": 384,
+    "optimizer": "AdamW",
+    "max_lr": 0.003,
+    "weight_decay": 0.001,
+    "loss": "sum of two unweighted binary cross-entropies with logits",
+    "selection": "lowest validation sum BCE"
+  },
+  "input": {
+    "hostname": "int64 N x 2 x 253, character and domain role. Pad 0, unknown 1, alphabet offset 2. Roles 1 subdomain, 2 name, 3 suffix.",
+    "alphabet": "abcdefghijklmnopqrstuvwxyz0123456789-._",
+    "normalization": "Lowercase, strip trailing dots, IDNA, remove one leading www., private-aware offline suffix extraction. Right-align, mask pads, reject unsupported hostnames.",
+    "page_fields": [
+      "HasTitle",
+      "HasFavicon",
+      "HasDescription",
+      "NoOfiFrame",
+      "HasSubmitButton",
+      "HasHiddenFields",
+      "HasPasswordField",
+      "NoOfImage",
+      "NoOfCSS",
+      "NoOfJS"
+    ],
+    "page_transform": "N x 10. Natural log of 1 + min(count,50). Presence flags are binary.",
+    "fallback": "No eligible measurements selects the hostname head. Leave out the page branch entirely.",
+    "wide_buckets": 262144
+  },
+  "output": {
+    "shape": "One calibrated scalar per input using the eligible head",
+    "calibration": "Fit on the calibration partition. sigmoid(slope * margin + intercept). Positive at or above the validation-selected threshold.",
+    "class_mapping": {
+      "1": "phishing",
+      "0": "legitimate"
+    },
+    "host": {
+      "calibration_slope": 0.47140463477355676,
+      "calibration_intercept": 0.06498265926078414,
+      "threshold": 0.23259930884372199
+    },
+    "page": {
+      "calibration_slope": 0.987630714353758,
+      "calibration_intercept": 0.33698411269873846,
+      "threshold": 0.38645693448042867
+    }
+  },
+  "source": {
+    "source": "Prasad and Chandra, UCI PhiUSIIL, 2024, doi:10.24432/C5Z90W",
+    "license": "CC BY 4.0",
+    "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "label_mapping": {
+      "phishing": "0",
+      "legitimate": "1"
+    },
+    "normalized_positive": "phishing"
+  },
+  "license": "Dataset CC BY 4.0. Local evaluation only. Project and weight redistribution permission has not been established.",
+  "resources": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "device": "CPU",
+    "artifact_bytes": 1575252,
+    "load_with_warmup_ms": 198.64429999142885,
+    "process_rss_before_bytes": 34676736,
+    "process_rss_after_bytes": 56651776,
+    "scope": "1,000 serial cached calls per input type using reserved example hosts. Includes encoding and prediction. Excludes HTML collection and parsing.",
+    "host_latency_ms": {
+      "median": 0.5302000208757818,
+      "p95": 0.7275500101968645
+    },
+    "page_latency_ms": {
+      "median": 0.2975999959744513,
+      "p95": 0.48909499892033625
+    }
+  },
+  "evaluation": {
+    "report": "results.json",
+    "partitions": "manifest.json",
+    "evaluated_at": "2026-12-14T04:16:17.125355+00:00",
+    "primary_examples": 27521,
+    "requested_minimum": {
+      "accuracy": 0.92,
+      "recall": 0.92
+    },
+    "results": {
+      "dual-1-page": {
+        "accuracy": 0.9889175538679554,
+        "recall": 0.9851016281792061,
+        "precision": 0.9824877945234557,
+        "false_positive_rate": 0.00910395056278967,
+        "fpr_interval_95": [
+          0.007821444392150918,
+          0.010594507643785086
+        ],
+        "target_met": true,
+        "numerical_safety_gate": false
+      },
+      "dual-1-host": {
+        "accuracy": 0.8202826932160895,
+        "recall": 0.8106842609343408,
+        "precision": 0.7063514140009273,
+        "false_positive_rate": 0.17474067534760537,
+        "fpr_interval_95": [
+          0.16928118089801453,
+          0.18033802077129452
+        ],
+        "target_met": false,
+        "numerical_safety_gate": false
+      },
+      "dual-1-baseline": {
+        "accuracy": 0.9698412121652557,
+        "recall": 0.9606257316164734,
+        "precision": 0.9515125961842521,
+        "false_positive_rate": 0.025380710659898477,
+        "fpr_interval_95": [
+          0.023189558915723992,
+          0.027773014919627418
+        ],
+        "target_met": true,
+        "numerical_safety_gate": false
+      }
+    }
+  },
+  "limitations": [
+    "The primary test uses held-out UCI PhiUSIIL domains outside the prior 20,000-host experiment. Phishing is the positive class.",
+    "Page features come from published measurements. Their coverage and extraction on live pages are unverified. Hostname-only results apply when these features are missing.",
+    "On pages with at least three images, scripts and stylesheets combined, the page-assisted CNN recalled 88.59% of phishing cases.",
+    "Page complexity differs sharply across classes. The dataset may contain repeated templates and collection shortcuts. This is a single-source benchmark without a temporal split.",
+    "Accuracy and recall count unsupported hosts as errors. Other metrics use scored examples. Wilson intervals treat rows as independent.",
+    "These experimental outputs cannot change risk decisions."
+  ],
+  "production_eligible": false,
+  "policy": "Research diagnostics only. Excluded from risk scores and interventions."
+}

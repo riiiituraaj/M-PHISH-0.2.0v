@@ -1,0 +1,172 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "runName",
+      "type": "promptString",
+      "description": "Name for this training run (creates runs/<name>; must be new)",
+      "default": "cnn-v3"
+    },
+    {
+      "id": "feedName",
+      "type": "promptString",
+      "description": "Fresh dataset folder name (creates data/feeds/<name>; use the date, must be new)",
+      "default": "2026-11-24"
+    },
+    {
+      "id": "previousRun",
+      "type": "promptString",
+      "description": "Earlier run whose splits.json to keep (runs/<name>)",
+      "default": "cnn-v3-ens3"
+    }
+  ],
+  "tasks": [
+    {
+      "label": "ML: install PyTorch for CNN training",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe" },
+      "args": ["-m", "pip", "install", "-r", "backend/requirements-cnn.txt"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "ML: train URL CNN (PhiUSIIL)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe" },
+      "args": [
+        "-m", "backend.app.services.ml.train_url_cnn",
+        "--arch", "v3", "--ensemble", "3",
+        "--download-phiusiil", "data/phiusiil",
+        "--output", "runs/${input:runName}"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "ML: build fresh hostname dataset",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe" },
+      "args": [
+        "-m", "backend.app.services.ml.hostname_feeds",
+        "--phiusiil", "data/phiusiil/PhiUSIIL_Phishing_URL_Dataset.csv",
+        "--output", "data/feeds/${input:feedName}"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "ML: train URL CNN (fresh data)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe" },
+      "args": [
+        "-m", "backend.app.services.ml.train_url_cnn",
+        "--arch", "v3", "--ensemble", "3",
+        "--csv", "data/feeds/${input:feedName}/combined.csv",
+        "--reuse-splits", "runs/${input:previousRun}/splits.json",
+        "--output", "runs/${input:runName}"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "ML: CNN v3 smoke test (synthetic)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe" },
+      "args": [
+        "-m", "backend.app.services.ml.train_url_cnn",
+        "--arch", "v3", "--synthetic-smoke", "--epochs", "2", "--max-rows", "500",
+        "--output", "runs/smoke-${input:runName}"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: migrate database",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe" },
+      "args": ["-m", "alembic", "-c", "backend/alembic.ini", "upgrade", "head"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "DATABASE_URL": "sqlite:///backend/m_phish.db" }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: lint (ruff)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe" },
+      "args": ["-m", "ruff", "check", "backend/app", "backend/tests"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: tests",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe" },
+      "args": ["-m", "pytest", "backend/tests", "-q"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: tests",
+      "type": "npm",
+      "script": "test",
+      "path": "web",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: typecheck",
+      "type": "npm",
+      "script": "typecheck",
+      "path": "web",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Extension: tests",
+      "type": "npm",
+      "script": "test",
+      "path": "extension",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Extension: typecheck",
+      "type": "npm",
+      "script": "typecheck",
+      "path": "extension",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Extension: build",
+      "type": "npm",
+      "script": "build",
+      "path": "extension",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "All checks",
+      "dependsOn": [
+        "Backend: lint (ruff)",
+        "Backend: tests",
+        "Web: tests",
+        "Web: typecheck",
+        "Extension: tests",
+        "Extension: typecheck"
+      ],
+      "dependsOrder": "sequence",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

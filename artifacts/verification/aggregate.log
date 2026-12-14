@@ -1,0 +1,10 @@
+PASS D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.lock
+PASS npm.cmd ci
+PASS npm.cmd ci
+PASS D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Scripts\python.exe -m ruff check backend/app backend/tests
+PASS D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Scripts\python.exe -m ruff format --check backend/app backend/tests
+PASS D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Scripts\python.exe -m pytest backend/tests -q --junitxml=D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\artifacts\verification\backend.xml
+PASS npm.cmd test
+PASS npm.cmd run typecheck
+PASS npm.cmd run build
+PASS npm.cmd run package

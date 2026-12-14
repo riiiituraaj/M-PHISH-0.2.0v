@@ -1,0 +1,6 @@
+{
+  "scope": "Compose config --quiet using disposable substitutions only. No image pulls, production startup or model enablement.",
+  "local": 0,
+  "production": 0,
+  "model_overlay": 0
+}

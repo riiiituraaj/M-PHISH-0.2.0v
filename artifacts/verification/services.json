@@ -1,0 +1,28 @@
+{
+  "completed": true,
+  "recorded_at": "2026-12-13T20:23:15.295014+00:00",
+  "scope": "Loopback, temporary PostgreSQL and Redis, FastAPI TestClient, RQ SimpleWorker, synthetic fixture, no external collection",
+  "platform": "win32",
+  "checks": [
+    "migrations 0001 to 0005, production startup and Secure account cookies",
+    "twelve concurrent creates for one account admitted three and rejected nine",
+    "retry and creation compete for one remaining account slot",
+    "two accounts competing at 199 active jobs admitted exactly one with synthetic backlog",
+    "Compose dispatcher entrypoint enqueues importable jobs",
+    "dispatch is idempotent while jobs are queued",
+    "readiness reports queue outage",
+    "empty Redis restart, expired lease replay through RQ and duplicate delivery",
+    "cancellation after dispatch, hidden history and job/report expiry",
+    "custom backup restored into a new database, ownership and restored session invalidation",
+    "revision 0005 rollback and reapply on isolated restore with outbox recovery",
+    "deletion before RQ delivery cannot recreate a job or report"
+  ],
+  "measurements": {
+    "postgres": "17.12",
+    "redis": "7.4.11",
+    "twelve_concurrent_requests_ms": 382.0,
+    "redis_replay_four_jobs_ms": 477.4,
+    "backup_ms": 395.2,
+    "restore_ms": 223.5
+  }
+}

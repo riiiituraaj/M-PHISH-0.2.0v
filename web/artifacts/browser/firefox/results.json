@@ -1,0 +1,20 @@
+{
+  "browser": "firefox",
+  "version": "162.0",
+  "scope": "Real browser UI with controlled API substitute; not backend/queue E2E",
+  "at": "2026-12-14T04:01:45.186383+00:00",
+  "checks": [
+    "keyboard skip link and mobile, tablet, desktop home",
+    "privacy information is public, readable on mobile and links to settings",
+    "desktop sign-in and session navigation",
+    "queued-to-completed flow; unavailable/null results never become trusted or NaN",
+    "JSON export download",
+    "settings persist across reload via API",
+    "unavailable research has no invented winner",
+    "demo is explicitly labelled",
+    "mobile 390px report has no horizontal overflow",
+    "ordinary user sees permission-denied state",
+    "service failure presents unavailable, no sample fallback"
+  ],
+  "browser_errors": []
+}

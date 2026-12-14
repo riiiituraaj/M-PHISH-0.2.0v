@@ -1,0 +1,2 @@
+# Windows CPU reference environment for offline training
+-r requirements-cnn.lock

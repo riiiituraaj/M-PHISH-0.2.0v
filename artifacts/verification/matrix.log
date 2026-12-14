@@ -1,0 +1,63 @@
+{
+  "browser": "chromium",
+  "version": "160.0.8195.19",
+  "scope": "Real browser UI with controlled API substitute; not backend/queue E2E",
+  "at": "2026-12-13T16:10:51.082417+00:00",
+  "checks": [
+    "keyboard skip link and mobile, tablet, desktop home",
+    "desktop sign-in and session navigation",
+    "queued-to-completed flow; unavailable/null results never become trusted or NaN",
+    "JSON export download",
+    "settings persist across reload via API",
+    "unavailable research has no invented winner",
+    "demo is explicitly labelled",
+    "mobile 390px report has no horizontal overflow",
+    "ordinary user sees permission-denied state",
+    "service failure presents unavailable, no sample fallback"
+  ],
+  "browser_errors": []
+}
+{
+  "browser": "firefox",
+  "version": "162.0",
+  "scope": "Real browser UI with controlled API substitute; not backend/queue E2E",
+  "at": "2026-12-13T16:10:59.468810+00:00",
+  "checks": [
+    "keyboard skip link and mobile, tablet, desktop home",
+    "desktop sign-in and session navigation",
+    "queued-to-completed flow; unavailable/null results never become trusted or NaN",
+    "JSON export download",
+    "settings persist across reload via API",
+    "unavailable research has no invented winner",
+    "demo is explicitly labelled",
+    "mobile 390px report has no horizontal overflow",
+    "ordinary user sees permission-denied state",
+    "service failure presents unavailable, no sample fallback"
+  ],
+  "browser_errors": []
+}
+{
+  "browser": "webkit",
+  "version": "27.2",
+  "scope": "Real browser UI with controlled API substitute; not backend/queue E2E",
+  "at": "2026-12-13T16:11:06.873631+00:00",
+  "checks": [
+    "keyboard skip link and mobile, tablet, desktop home",
+    "desktop sign-in and session navigation",
+    "queued-to-completed flow; unavailable/null results never become trusted or NaN",
+    "JSON export download",
+    "settings persist across reload via API",
+    "unavailable research has no invented winner",
+    "demo is explicitly labelled",
+    "mobile 390px report has no horizontal overflow",
+    "ordinary user sees permission-denied state",
+    "service failure presents unavailable, no sample fallback"
+  ],
+  "browser_errors": []
+}
+{
+  "completed": true,
+  "checks": [],
+  "single_run": {},
+  "environment": "Local Chromium, SQLite, FastAPI, direct job subprocess. No remote collection or Redis."
+}

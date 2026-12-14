@@ -1,0 +1,77 @@
+..................................................................FFF... [ 47%]
+........................................................................ [ 94%]
+.........                                                                [100%]
+================================== FAILURES ===================================
+_________ test_young_domain_is_noted_but_does_not_change_the_verdict __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B42373B6E0>
+
+    def test_young_domain_is_noted_but_does_not_change_the_verdict(monkeypatch):
+        from backend.app import analysis
+    
+        baseline = analysis.build_report("https://fresh-domain.com/", remote=True)
+>       monkeypatch.setattr(analysis.rdap, "lookup", _fake_lookup(5))
+                            ^^^^^^^^^^^^^
+E       AttributeError: module 'backend.app.analysis' has no attribute 'rdap'
+
+backend\tests\test_rdap.py:102: AttributeError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_core_tables, create core investigation tables
+INFO  [alembic.runtime.migration] Running upgrade 0001_core_tables -> 0002_report_payload, add serialized report payload for local compatibility
+INFO  [alembic.runtime.migration] Running upgrade 0002_report_payload -> 0003_investigation_jobs, persist queued investigation lifecycle state
+INFO  [alembic.runtime.migration] Running upgrade 0003_investigation_jobs -> 0004_owned_accounts, Private accounts, expiring sessions and transactional job outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004_owned_accounts -> 0005_extension_grants, Browser grants are independent of legacy developer pairing.
+______________________ test_old_domain_adds_no_evidence _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B4237832F0>
+
+    def test_old_domain_adds_no_evidence(monkeypatch):
+        from backend.app import analysis
+    
+>       monkeypatch.setattr(analysis.rdap, "lookup", _fake_lookup(analysis.NEW_DOMAIN_DAYS))
+                            ^^^^^^^^^^^^^
+E       AttributeError: module 'backend.app.analysis' has no attribute 'rdap'
+
+backend\tests\test_rdap.py:115: AttributeError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_core_tables, create core investigation tables
+INFO  [alembic.runtime.migration] Running upgrade 0001_core_tables -> 0002_report_payload, add serialized report payload for local compatibility
+INFO  [alembic.runtime.migration] Running upgrade 0002_report_payload -> 0003_investigation_jobs, persist queued investigation lifecycle state
+INFO  [alembic.runtime.migration] Running upgrade 0003_investigation_jobs -> 0004_owned_accounts, Private accounts, expiring sessions and transactional job outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004_owned_accounts -> 0005_extension_grants, Browser grants are independent of legacy developer pairing.
+_______________ test_offline_reports_never_look_up_the_registry _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B42376A840>
+
+    def test_offline_reports_never_look_up_the_registry(monkeypatch):
+        from backend.app import analysis
+    
+        calls = []
+>       monkeypatch.setattr(analysis.rdap, "lookup", lambda host: calls.append(host))
+                            ^^^^^^^^^^^^^
+E       AttributeError: module 'backend.app.analysis' has no attribute 'rdap'
+
+backend\tests\test_rdap.py:125: AttributeError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_core_tables, create core investigation tables
+INFO  [alembic.runtime.migration] Running upgrade 0001_core_tables -> 0002_report_payload, add serialized report payload for local compatibility
+INFO  [alembic.runtime.migration] Running upgrade 0002_report_payload -> 0003_investigation_jobs, persist queued investigation lifecycle state
+INFO  [alembic.runtime.migration] Running upgrade 0003_investigation_jobs -> 0004_owned_accounts, Private accounts, expiring sessions and transactional job outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004_owned_accounts -> 0005_extension_grants, Browser grants are independent of legacy developer pairing.
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend/tests/test_rdap.py::test_young_domain_is_noted_but_does_not_change_the_verdict
+FAILED backend/tests/test_rdap.py::test_old_domain_adds_no_evidence - Attribu...
+FAILED backend/tests/test_rdap.py::test_offline_reports_never_look_up_the_registry
+3 failed, 150 passed, 1 warning in 56.91s

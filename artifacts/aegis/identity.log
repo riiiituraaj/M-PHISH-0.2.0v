@@ -1,0 +1,38 @@
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_core_tables, create core investigation tables
+INFO  [alembic.runtime.migration] Running upgrade 0001_core_tables -> 0002_report_payload, add serialized report payload for local compatibility
+INFO  [alembic.runtime.migration] Running upgrade 0002_report_payload -> 0003_investigation_jobs, persist queued investigation lifecycle state
+INFO  [alembic.runtime.migration] Running upgrade 0003_investigation_jobs -> 0004_owned_accounts, Private accounts, expiring sessions and transactional job outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004_owned_accounts -> 0005_extension_grants, Browser grants are independent of legacy developer pairing.
+match [[True, True, False, False, True, True], ['interaction-event', True, True, True, True, 'number', 'string']] [false,true,true,true,true,false,true]
+Traceback (most recent call last):
+{
+  "completed": false,
+  "checks": [
+    "local account creation on migrated SQLite",
+    "real dashboard, API, direct worker without Redis or collector, missing observations",
+    "local protection on first run",
+    "browser-mediated cancellation"
+  ],
+  "single_run": {
+    "browser_plus_worker_ms": 887.0,
+    "one_authenticated_quick_http_ms": 241.4,
+    "dashboard_to_history_heading_ms": 700.5,
+    "job_subprocess_ms": 1828.1
+  },
+  "environment": "Local Chromium, SQLite, FastAPI, direct job subprocess. No remote collection or Redis."
+}
+  File "<stdin>", line 22, in <module>
+  File "scripts\browser_check.py", line 425, in <module>
+    finally:
+        ^^^^^
+  File "scripts\browser_check.py", line 155, in main
+    run(context, worker, eid, env, api_server)
+  File "scripts\browser_check.py", line 323, in run
+    assert not options.locator("#consent").is_checked()
+    ^^^^^^^^^
+  File "scripts\browser_check.py", line 305, in approve
+    review.click()
+^^^^^^^^^^^^^^^^^^^
+RuntimeError: review prompted

@@ -1,0 +1,14 @@
+{
+  "backend": {
+    "passed": 161,
+    "skipped": 0
+  },
+  "extension": {
+    "passed": 19,
+    "skipped": 0
+  },
+  "web": {
+    "passed": 9,
+    "skipped": 0
+  }
+}

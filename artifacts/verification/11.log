@@ -1,0 +1,39 @@
+✔ origin-only redaction removes paths, queries, fragments and rejects credentials (1.3404ms)
+✔ backend accepts exact HTTPS origins and localhost development only (0.2974ms)
+✔ unknown local check never certifies safety or returns probability (0.2821ms)
+✔ observations allow categories and redacted origins, never values or arbitrary fields (0.2984ms)
+✔ action details strip credential values and unknown properties (0.2008ms)
+✔ HTML escaping prevents attribute and text injection (0.2154ms)
+✔ exclusions match exact origins, expire and never suffix-match (0.2366ms)
+✔ callback checks exact redirect, state and unambiguous one-use code (0.5544ms)
+✔ paused protection blocks interaction requests and outbound traffic (8.4637ms)
+✔ local mode never contacts service and remains partial (7.5366ms)
+✔ broker rejects wrong sender, frame, document and URL relationship (7.4301ms)
+✔ network failure explicitly reports unavailable without safety assertion (7.6965ms)
+✔ payloads contain only allowed observations and redacted origins (7.4888ms)
+✔ unknown interaction action never becomes an arbitrary network relay (7.0794ms)
+✔ a worker restart keeps session data and still checks the current document (6.9809ms)
+✔ expired session cannot send observations (7.3102ms)
+✔ late responses after a document change are stale (6.2046ms)
+✔ lost browser session restores local review before startup cleanup (7.505ms)
+✔ a different configured service never inherits cloud checks (6.1041ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 177.7725
+Extension build developer
+Extension build local
+Verified m-phish-0.4.0-local.zip SHA256 b75f31e4731a4336bbef76c4aac55c2fd21953f3c7b9e0b606e95f4365591317
+
+npm notice run m-phish-extension@0.4.0 package
+npm notice run npm run typecheck && npm run test && npm run build && node scripts/build.cjs local && python scripts/package.py local
+npm notice run m-phish-extension@0.4.0 typecheck
+npm notice run tsc --noEmit
+npm notice run m-phish-extension@0.4.0 test
+npm notice run node tests/run.cjs
+npm notice run m-phish-extension@0.4.0 build
+npm notice run node scripts/build.cjs

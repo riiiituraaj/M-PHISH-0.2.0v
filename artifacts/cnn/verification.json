@@ -1,0 +1,42 @@
+{
+  "scope": "Development on Windows, loopback API, SQLite, disposable test accounts. No live page collection.",
+  "python": {
+    "tests": "168",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "time": "43.120"
+  },
+  "web": {
+    "passed": 9,
+    "failed": 0,
+    "typecheck": "passed",
+    "next_build": "passed"
+  },
+  "queue_smoke": {
+    "completed": true,
+    "service": {
+      "status": "ok",
+      "service": "m-phish",
+      "version": "0.4.0"
+    },
+    "times": {
+      "home_http_ms": 310.4,
+      "quick_http_ms": 172.0,
+      "investigation_including_queue_ms": 1559.2
+    },
+    "scope": "Single controlled reserved domain, dashboard HTTP, authenticated quick check, queue, report, origin minimization, cleanup",
+    "assessment_state": "INSUFFICIENT_EVIDENCE"
+  },
+  "existing_development_server": {
+    "api_batch_completed": 3,
+    "api_batch_seconds": 1.33,
+    "ui_investigation_seconds": [
+      2.64,
+      2.06
+    ],
+    "history_confirmed": true,
+    "temporary_account_cleanup": true
+  },
+  "automated_browser": "dashboard-integration.json"
+}

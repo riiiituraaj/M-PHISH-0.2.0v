@@ -1,0 +1,57 @@
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_core_tables, create core investigation tables
+INFO  [alembic.runtime.migration] Running upgrade 0001_core_tables -> 0002_report_payload, add serialized report payload for local compatibility
+INFO  [alembic.runtime.migration] Running upgrade 0002_report_payload -> 0003_investigation_jobs, persist queued investigation lifecycle state
+INFO  [alembic.runtime.migration] Running upgrade 0003_investigation_jobs -> 0004_owned_accounts, Private accounts, expiring sessions and transactional job outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004_owned_accounts -> 0005_extension_grants, Browser grants are independent of legacy developer pairing.
+Traceback (most recent call last):
+{
+  "completed": false,
+  "checks": [
+    "local account creation on migrated SQLite",
+    "real dashboard, API, direct worker without Redis or collector, missing observations",
+    "local protection on first run",
+    "browser-mediated cancellation"
+  ],
+  "single_run": {
+    "browser_plus_worker_ms": 580.6,
+    "one_authenticated_quick_http_ms": 207.9,
+    "dashboard_to_history_heading_ms": 423.8,
+    "job_subprocess_ms": 1898.6
+  },
+  "environment": "Local Chromium, SQLite, FastAPI, direct job subprocess. No remote collection or Redis."
+}
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\scripts\browser_check.py", line 422, in <module>
+    main()
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\scripts\browser_check.py", line 155, in main
+    run(context, worker, eid, env, api_server)
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\scripts\browser_check.py", line 320, in run
+    approve()
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\scripts\browser_check.py", line 303, in approve
+    with context.expect_page() as opened_review:
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Lib\site-packages\playwright\_impl\_sync_base.py", line 89, in __exit__
+    self._event.value
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Lib\site-packages\playwright\_impl\_sync_base.py", line 54, in value
+    raise exception
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Lib\site-packages\playwright\_impl\channel_owner.py", line 394, in finish
+    raise e from None
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Lib\site-packages\playwright\_impl\channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Lib\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Lib\site-packages\playwright\_impl\browser_context.py", line 747, in result
+    result = await wait
+             ^^^^^^^^^^
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Lib\site-packages\playwright\_impl\waiter.py", line 201, in wait_for_promise
+    raise rewrite_error_message(
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Lib\site-packages\playwright\_impl\waiter.py", line 184, in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Lib\site-packages\playwright\_impl\utils\tasks.py", line 131, in race
+    return winner.result()
+           ^^^^^^^^^^^^^^^
+playwright._impl._errors.TimeoutError: BrowserContext.expect_page: Timeout 8000ms exceeded while waiting for event "page"

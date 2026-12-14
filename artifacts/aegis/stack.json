@@ -1,0 +1,15 @@
+{
+  "completed": true,
+  "service": {
+    "status": "ok",
+    "service": "m-phish",
+    "version": "0.4.0"
+  },
+  "times": {
+    "home_http_ms": 2056.8,
+    "quick_http_ms": 160.0,
+    "investigation_including_queue_ms": 3604.5
+  },
+  "scope": "Single controlled reserved domain, dashboard HTTP, authenticated quick check, queue, report, origin minimization, cleanup",
+  "assessment_state": "INSUFFICIENT_EVIDENCE"
+}

@@ -1,0 +1,45 @@
+waiting for server to start.... done
+server started
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_core_tables, create core investigation tables
+INFO  [alembic.runtime.migration] Running upgrade 0001_core_tables -> 0002_report_payload, add serialized report payload for local compatibility
+INFO  [alembic.runtime.migration] Running upgrade 0002_report_payload -> 0003_investigation_jobs, persist queued investigation lifecycle state
+INFO  [alembic.runtime.migration] Running upgrade 0003_investigation_jobs -> 0004_owned_accounts, Private accounts, expiring sessions and transactional job outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0004_owned_accounts -> 0005_extension_grants, Browser grants are independent of legacy developer pairing.
+D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+dispatcher unavailable: ValueError
+dispatcher unavailable: ValueError
+dispatcher unavailable: ValueError
+dispatcher unavailable: ValueError
+dispatcher unavailable: ValueError
+waiting for server to shut down.... done
+server stopped
+{
+Traceback (most recent call last):
+  "completed": false,
+  "recorded_at": "2026-12-13T16:14:52.019688+00:00",
+  "scope": "Loopback, temporary PostgreSQL and Redis, FastAPI TestClient, RQ SimpleWorker, synthetic fixture, no external collection",
+  "platform": "win32",
+  "checks": [
+    "migrations 0001 to 0005, production startup and Secure account cookies",
+    "twelve concurrent creates for one account admitted three and rejected nine",
+    "retry and creation compete for one remaining account slot",
+    "two accounts competing at 199 active jobs admitted exactly one with synthetic backlog"
+  ],
+  "measurements": {
+    "postgres": "17.12",
+    "redis": "7.4.11",
+    "twelve_concurrent_requests_ms": 238.7
+  }
+}
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\scripts\service_check.py", line 376, in <module>
+    main()
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\scripts\service_check.py", line 149, in main
+    exercise(Path(temp), number, password)
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\scripts\service_check.py", line 245, in exercise
+    check_dispatcher(queue)
+  File "D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\scripts\service_check.py", line 195, in check_dispatcher
+    raise AssertionError("Compose dispatcher entrypoint did not enqueue four jobs")
+AssertionError: Compose dispatcher entrypoint did not enqueue four jobs

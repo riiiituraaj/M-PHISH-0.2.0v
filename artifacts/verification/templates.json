@@ -1,0 +1,12 @@
+{
+  "scope": "Static PyYAML structure checks only. No Compose interpolation, image or network verification.",
+  "checks": [
+    "deploy/compose.production.yml parsed",
+    "collector environment and port scope",
+    "migration dependencies",
+    "loopback published ports",
+    "registration closed",
+    "docker-compose.yml parsed",
+    ".github/workflows/ci.yml parsed"
+  ]
+}

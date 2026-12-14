@@ -1,0 +1,60 @@
+name: m-phish-local
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: mphish
+      POSTGRES_USER: mphish
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?Provide a URL-safe development database password}
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mphish"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["queue:/data"]
+  migrate:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    command: ["python", "-m", "alembic", "-c", "backend/alembic.ini", "upgrade", "head"]
+    environment: &local
+      DATABASE_URL: ${LOCAL_DATABASE_URL:?Provide a matching local PostgreSQL DSN for db}
+      REDIS_URL: redis://redis:6379/0
+      APP_ENV: development
+      EXTENSION_IDS: ${EXTENSION_IDS:-}
+      WEB_ORIGINS: http://localhost:${LOCAL_WEB_PORT:-3000},http://127.0.0.1:${LOCAL_WEB_PORT:-3000}
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment: *local
+    ports: ["127.0.0.1:${LOCAL_API_PORT:-8000}:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  dispatcher:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment: *local
+    command: ["python", "-m", "backend.app.jobs"]
+    healthcheck: {disable: true}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  worker:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment: *local
+    command: ["python", "-m", "backend.app.worker"]
+    healthcheck: {disable: true}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  web:
+    build:
+      context: web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:${LOCAL_API_PORT:-8000}
+        LOCAL_WEB_BUILD: "true"
+        NEXT_PUBLIC_REGISTRATION: "true"
+    ports: ["127.0.0.1:${LOCAL_WEB_PORT:-3000}:3000"]
+volumes:
+  database:
+  queue:

@@ -1,0 +1,26 @@
+{
+  "completed": true,
+  "checks": [
+    "local account creation on migrated SQLite",
+    "real sign-in",
+    "API started a separate local investigation worker without Redis",
+    "dashboard, API and worker completed a report with missing observations",
+    "research-only CNN output is visible without changing the report decision",
+    "technical details with graph",
+    "actual experimental CNN details remain excluded from decisions",
+    "opt-in minimized receipt download",
+    "completed investigation visible in saved history",
+    "page-assisted CNN on an offline fixture, research only",
+    "offline CNN comparison including accuracy and recall on desktop and mobile",
+    "real web approval and API exchange with intercepted test callback, no extension",
+    "dashboard revocation",
+    "dashboard account deletion and session invalidation"
+  ],
+  "single_run": {
+    "browser_startup_ms": 512.3,
+    "one_authenticated_quick_http_ms": 181.4,
+    "dashboard_to_history_heading_ms": 126.5,
+    "investigation_to_report_ms": 1909.2
+  },
+  "environment": "Local Chromium, SQLite, FastAPI and worker. No remote collection or Redis."
+}

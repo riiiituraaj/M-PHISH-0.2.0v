@@ -1,0 +1,59 @@
+{
+  "scope": "3 fresh profiles per mode, 12 intercepted same-origin navigations at 150 ms dwell. CPU seconds converted to ms for browser processes present at both endpoints. Heap is the final page renderer JS metric only. Excludes churn and worker memory. No significance or real-world performance claim.",
+  "samples": [
+    {
+      "local_extension": false,
+      "ms": 2198.3,
+      "cpu_ms": 1422.2,
+      "page_js_heap_bytes": 6080280,
+      "processes_in_both_samples": 7
+    },
+    {
+      "local_extension": true,
+      "ms": 2248.0,
+      "cpu_ms": 1574.9,
+      "page_js_heap_bytes": 9375928,
+      "processes_in_both_samples": 8
+    },
+    {
+      "local_extension": true,
+      "ms": 2270.5,
+      "cpu_ms": 1582.2,
+      "page_js_heap_bytes": 9375308,
+      "processes_in_both_samples": 8
+    },
+    {
+      "local_extension": false,
+      "ms": 2232.6,
+      "cpu_ms": 1555.2,
+      "page_js_heap_bytes": 6080280,
+      "processes_in_both_samples": 7
+    },
+    {
+      "local_extension": false,
+      "ms": 2206.5,
+      "cpu_ms": 1507.9,
+      "page_js_heap_bytes": 6080280,
+      "processes_in_both_samples": 7
+    },
+    {
+      "local_extension": true,
+      "ms": 2249.1,
+      "cpu_ms": 1663.5,
+      "page_js_heap_bytes": 9359620,
+      "processes_in_both_samples": 8
+    }
+  ],
+  "median": {
+    "baseline": {
+      "cpu_ms": 1507.9,
+      "page_js_heap_bytes": 6080280,
+      "ms": 2206.5
+    },
+    "local": {
+      "cpu_ms": 1582.2,
+      "page_js_heap_bytes": 9375308,
+      "ms": 2249.1
+    }
+  }
+}

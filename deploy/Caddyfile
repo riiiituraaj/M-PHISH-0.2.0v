@@ -1,0 +1,21 @@
+# Run on the Docker host. Provide the two DNS names to the Caddy service.
+{$WEB_HOST} {
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000"
+    reverse_proxy 127.0.0.1:3000
+}
+
+{$API_HOST} {
+    header Strict-Transport-Security "max-age=31536000"
+    @public {
+        path /api/v1/* /api/health
+        not path /api/v1/ready*
+    }
+    handle @public {
+        request_body {
+            max_size 256KB
+        }
+        reverse_proxy 127.0.0.1:8000
+    }
+    respond 404
+}

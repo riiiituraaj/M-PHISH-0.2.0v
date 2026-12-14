@@ -1,0 +1,1 @@
+{'baseline': {'cpu_ms': 1507.9, 'page_js_heap_bytes': 6080280, 'ms': 2206.5}, 'local': {'cpu_ms': 1582.2, 'page_js_heap_bytes': 9375308, 'ms': 2249.1}}
