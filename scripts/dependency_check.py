@@ -110,7 +110,7 @@ def main():
     }
     out = ROOT / "artifacts/verification/dependency-integrity.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(result, indent=2))
+    out.write_text(json.dumps(result, indent=2), encoding="utf-8", newline="\n")
     print(result["python"], result["web"], result["extension"])
 
 

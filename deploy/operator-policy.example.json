@@ -1,0 +1,24 @@
+{
+  "schema_version": "operator-policy-v1",
+  "app_version": "0.4.0",
+  "license": "Apache-2.0",
+  "status": "template_requires_operator_values",
+  "publisher": {
+    "name": "REPLACE_WITH_PUBLISHER_NAME",
+    "support_email": "support@operator.example",
+    "security_contact": "security@operator.example",
+    "privacy_url": "https://web.operator.example/privacy"
+  },
+  "origins": {
+    "web_origin": "https://web.operator.example",
+    "api_origin": "https://api.operator.example",
+    "extension_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "controls": {
+    "allow_registration": false,
+    "allow_ungated_models": false,
+    "collector_egress_firewall_required": true,
+    "retention_schedule_cron": "0 3 * * *",
+    "signed_receipts_enabled": true
+  }
+}

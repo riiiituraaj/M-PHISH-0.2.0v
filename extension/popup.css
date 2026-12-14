@@ -222,3 +222,17 @@ summary {
     transition: none !important;
   }
 }
+
+
+.score {display:flex;gap:16px;align-items:center;--tone:#b8d5ff;margin-bottom:12px}
+.score.positive{--tone:#78f0cd}
+.score.danger,[role=alert]{--tone:#ffb1a0;color:#ffb1a0}
+.score.caution{--tone:#ffda91}
+.score h1{color:var(--tone);font-size:21px;margin:6px 0}
+.gauge{position:relative;height:112px;flex:0 0 112px;display:grid;place-content:center;text-align:center}
+.gauge svg{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke:#ffffff1e;stroke-width:7}
+.gauge circle+circle{stroke:var(--tone);stroke-linecap:round}
+.gauge strong{font-size:34px}
+.modality{display:flex;justify-content:space-between;padding:6px 0;color:#c0d1e8}
+@media(prefers-reduced-motion:no-preference){.gauge circle+circle{animation:reveal .45s ease-out}@keyframes reveal{from{stroke-dashoffset:100}}}
+

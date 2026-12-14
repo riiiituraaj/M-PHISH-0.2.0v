@@ -1,5 +1,6 @@
 ﻿"use client";
 import { useEffect, useState } from "react";
+import {TrustPanel} from "./trust";
 import { Atlas } from "./atlas";
 import { Evidence, percent, Report } from "../lib/api";
 import { receipt } from "../lib/receipt";
@@ -242,6 +243,7 @@ export function ReportWorkspace({
           and does not measure detection accuracy.
         </div>
       )}
+      <TrustPanel data={report}/>
       {expired && (
         <div className="notice" role="status">
           This assessment has expired. Run a new investigation before relying on
@@ -424,7 +426,7 @@ export function ReportWorkspace({
           )}
           <section className="surface setting-card">
             <h2>Assessment record</h2>
-            <RiskBadge classification={state} />
+            {!report.trust && <RiskBadge classification={state} />}
             <p>
               {report.url} · {report.id}
             </p>
@@ -433,12 +435,11 @@ export function ReportWorkspace({
               <div>
                 <dt>Evidence coverage</dt>
                 <dd>
-                  {percent(report.coverage?.fraction)}; availability is separate
-                  from severity
+                  {report.trust ? report.trust.coverage+"%" : percent(report.coverage?.fraction)+"; availability is separate from severity"}
                 </dd>
               </div>
               <div>
-                <dt>Risk indicator</dt>
+                <dt>Legacy rule risk indicator</dt>
                 <dd>
                   {report.risk_score ?? "Unavailable"}
                   {typeof report.risk_score === "number"
@@ -491,6 +492,10 @@ export function ReportWorkspace({
           <details>
             <summary>Analysis modules and availability</summary>
             <div className="observation-grid">
+              <ObservationPanel
+                title="Threat intelligence"
+                value={report.threat_intelligence}
+              />
               <ObservationPanel
                 title="Domain and transport"
                 value={report.domain_analysis}

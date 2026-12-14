@@ -190,7 +190,9 @@ def report(data, run, output):
         shutil.copyfile(run / name, output / name)
     shutil.copyfile(data / "manifest.json", output / "manifest.json")
     dump(output / "results.json", results)
-    (output / "url_cnn.sha256").write_text(model.sha256 + "  url_cnn.json\n", encoding="ascii")
+    (output / "url_cnn.sha256").write_text(
+        model.sha256 + "  url_cnn.json\n", encoding="ascii", newline="\n"
+    )
 
 
 if __name__ == "__main__":

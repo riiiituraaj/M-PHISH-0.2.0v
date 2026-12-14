@@ -31,10 +31,47 @@ class PageParser(HTMLParser):
         self.active_form = None
         self.ambiguous = False
         self.in_title = False
+        self.ignore = 0
+        self.visible = []
+        self.anchor = None
+        self.stats = {
+            "hidden_inputs": 0,
+            "hidden_frames": 0,
+            "external_scripts": 0,
+            "meta_refresh": False,
+            "mixed_content": 0,
+            "misleading_links": 0,
+            "controls": 0,
+        }
 
     def handle_starttag(self, tag, attrs):
         attr = dict(attrs)
         self.measurements.observe(tag, attr)
+        if tag in ("script", "style", "textarea", "template", "select"):
+            self.ignore += 1
+        if tag in ("input", "select", "textarea") or "contenteditable" in attr:
+            self.stats["controls"] += 1
+        if tag == "input" and str(attr.get("type")).lower() == "hidden":
+            self.stats["hidden_inputs"] += 1
+        if tag == "iframe" and (
+            "hidden" in attr
+            or attr.get("width") == "0"
+            or "display:none" in str(attr.get("style")).lower().replace(" ", "")
+        ):
+            self.stats["hidden_frames"] += 1
+        if tag == "meta" and str(attr.get("http-equiv")).lower() == "refresh":
+            self.stats["meta_refresh"] = True
+        try:
+            if tag in ("iframe", "img", "script", "link"):
+                target = urljoin(self.url, attr.get("src") or attr.get("href") or "")
+                if self.url.startswith("https:") and target.startswith("http:"):
+                    self.stats["mixed_content"] += 1
+                if tag == "script" and urlsplit(target).netloc != urlsplit(self.url).netloc:
+                    self.stats["external_scripts"] += 1
+            if tag == "a":
+                self.anchor = urlsplit(urljoin(self.url, attr.get("href") or "")).hostname
+        except ValueError:
+            self.anchor = None
         if tag == "title":
             self.in_title = True
         if tag == "base" and "href" in attr:
@@ -64,6 +101,13 @@ class PageParser(HTMLParser):
             self.passwords += int(kind == "password")
             category = {"password": "password", "email": "email", "tel": "phone"}.get(kind)
             hint = str(attr.get("autocomplete", "")).lower()
+            if kind != "hidden" and str(attr.get("name")).lower() in (
+                "bank_account",
+                "routing",
+                "upi",
+                "ifsc",
+            ):
+                category = "banking"
             if hint.startswith("cc-"):
                 category = "card"
             if hint == "one-time-code":
@@ -79,12 +123,27 @@ class PageParser(HTMLParser):
                 self.fields.append(category)
 
     def handle_endtag(self, tag):
+        if tag in ("script", "style", "textarea", "template", "select"):
+            self.ignore = max(0, self.ignore - 1)
+        if tag == "a":
+            self.anchor = None
         if tag == "form":
             self.active_form = None
         if tag == "title":
             self.in_title = False
 
     def handle_data(self, data):
+        if self.ignore:
+            return
+        if len(self.visible) < 5000:
+            self.visible.append(data[:4096])
+        if self.anchor and data.strip().startswith(("https://", "http://")):
+            try:
+                shown = urlsplit(data.strip()).hostname
+                if shown and shown != self.anchor:
+                    self.stats["misleading_links"] += 1
+            except ValueError:
+                pass
         if self.in_title:
             self.title = (self.title + data)[:200]
 
@@ -107,11 +166,12 @@ def parse_html(url, html, source="isolated_collector"):
     relation = (
         "unrelated" if "unrelated" in relations else (relations[0] if relations else "unknown")
     )
-    return {
+    result = {
+        **parser.stats,
         "available": True,
         "availability": "available",
         "source": source,
-        "html_available": True,
+        "html_available": bool(html.strip()),
         "_cnn_counts": parser.measurements.counts if html.strip() else None,
         "title": parser.title or "Untitled",
         "forms": parser.forms,
@@ -133,6 +193,30 @@ def parse_html(url, html, source="isolated_collector"):
         "limitations": [
             "Passive HTML only; JavaScript behavior and authenticated pages are not inspected."
         ],
+    }
+
+    result["_derived"] = derive(url, result, html, " ".join(parser.visible)[:250000])
+    result.pop("title", None)
+    return result
+
+
+def derive(url, page, html, text=""):
+    """Run inside the collector. Only categories, origins and bounded metadata leave it."""
+    from dataclasses import asdict
+
+    from ..claims.analyzer import analyze_deceptive_claims
+    from ..download.analyzer import analyze_download
+    from ..identity.analyzer import analyze_identity
+    from ..privacy.analyzer import analyze_privacy
+    from ..synthetic.analyzer import analyze_synthetic_content
+
+    identity = analyze_identity(url, page, html)
+    return {
+        "identity": asdict(identity),
+        "privacy": asdict(analyze_privacy(html, page)),
+        "claims": asdict(analyze_deceptive_claims(url, page, text)),
+        "synthetic": asdict(analyze_synthetic_content(text, page)),
+        "download": asdict(analyze_download(url, page, html)),
     }
 
 

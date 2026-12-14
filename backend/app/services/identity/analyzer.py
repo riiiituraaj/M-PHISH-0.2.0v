@@ -172,7 +172,7 @@ def analyze_identity(url: str, page_data: dict, html_sample: str = "") -> Identi
         ),
         None,
     )
-    claimed = brand["brand"] if brand else page_data.get("title") or host
+    claimed = brand["brand"] if brand else host
     source = CATALOG_SOURCES.get(claimed)
     official = bool(brand and any(host_matches(host, d) for d in brand["official_domains"]))
     authentication_claim = has_password and bool(

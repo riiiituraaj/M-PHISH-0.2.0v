@@ -1,7 +1,7 @@
 """Explicit offline training/evaluation. Never imported by the API request path.
 
 Input: provenance manifest + labelled JSONL observation records. All model families
-share the same domain/campaign-disjoint splits; the final test is evaluated once.
+share the same domain/campaign-disjoint splits; deployment eligibility requires a temporal holdout.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ import platform
 import time
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import numpy as np
 from sklearn.calibration import calibration_curve
@@ -47,6 +48,18 @@ def canonical_hash(value) -> str:
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     ).hexdigest()
+
+
+def parse_observed_at(value: str) -> datetime:
+    if not isinstance(value, str):
+        raise ValueError("Observation timestamps must be ISO 8601 strings with a timezone")
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError("Invalid ISO 8601 observation timestamp") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("Observation timestamps must include an explicit timezone")
+    return parsed.astimezone(UTC)
 
 
 def wilson(successes: int, total: int) -> list[float | None]:
@@ -101,6 +114,15 @@ def release_gate(result: dict) -> bool:
     )
 
 
+def deployment_eligible(result, provenance_kind, shortcuts, split_strategy):
+    return (
+        release_gate(result)
+        and provenance_kind == "real_labelled"
+        and not shortcuts
+        and split_strategy == "temporal_grouped"
+    )
+
+
 def load_dataset(dataset: Path, manifest: Path):
     raw = dataset.read_bytes()
     provenance = json.loads(manifest.read_text(encoding="utf-8"))
@@ -118,10 +140,12 @@ def load_dataset(dataset: Path, manifest: Path):
         raise ValueError("Dataset manifest lacks required provenance/permission fields")
     if hashlib.sha256(raw).hexdigest() != provenance["sha256"]:
         raise ValueError("Dataset checksum mismatch")
-    records, seen = [], set()
-    for line in raw.decode("utf-8").splitlines():
+    records, timestamps, seen = [], [], {}
+    input_records = duplicates_removed = 0
+    for line_number, line in enumerate(raw.decode("utf-8").splitlines(), start=1):
         if not line.strip():
             continue
+        input_records += 1
         record = json.loads(line)
         if (
             record.get("label") not in {0, 1}
@@ -131,24 +155,57 @@ def load_dataset(dataset: Path, manifest: Path):
             raise ValueError(
                 "Every record requires explicit binary label, target_url and observation timestamp"
             )
-        datetime.fromisoformat(record["observed_at"])
-        # Exact observation duplicates are removed before any split, including URL variants.
+        try:
+            observed_at = parse_observed_at(record["observed_at"])
+        except ValueError as exc:
+            raise ValueError(f"Invalid observed_at on JSONL line {line_number}: {exc}") from exc
+        target_url = record["target_url"]
+        try:
+            parsed_url = urlsplit(target_url)
+            host = normalized_host(target_url)
+            port = parsed_url.port
+        except (TypeError, ValueError):
+            host, port = "", None
+            parsed_url = None
+        if (
+            not host
+            or parsed_url is None
+            or parsed_url.scheme.lower() not in {"http", "https"}
+            or parsed_url.username
+            or parsed_url.password
+            or port not in {None, 80, 443}
+        ):
+            raise ValueError(f"Invalid or unsupported target_url on JSONL line {line_number}")
+        scheme = parsed_url.scheme.lower()
+        authority_host = f"[{host}]" if ":" in host else host
+        default_port = 80 if scheme == "http" else 443
+        origin = f"{scheme}://{authority_host}"
+        if port is not None and port != default_port:
+            origin += f":{port}"
+        observation = {
+            key: record.get(key)
+            for key in ["url_features", "domain_analysis", "page_analysis", "context"]
+        }
+        # Ignore URL paths, but do not collapse observations from different origins or times.
         fingerprint = canonical_hash(
             {
-                key: record.get(key)
-                for key in [
-                    "url_features",
-                    "domain_analysis",
-                    "page_analysis",
-                    "context",
-                ]
+                "origin": origin,
+                "observed_at": observed_at.isoformat(),
+                "campaign_id": record.get("campaign_id"),
+                "observation": observation,
             }
         )
         if fingerprint in seen:
+            if seen[fingerprint] != record["label"]:
+                raise ValueError(
+                    f"Conflicting labels for duplicate observation on line {line_number}"
+                )
+            duplicates_removed += 1
             continue
-        seen.add(fingerprint)
+        seen[fingerprint] = record["label"]
         record["record_id"] = canonical_hash({"fingerprint": fingerprint, "label": record["label"]})
         records.append(record)
+        timestamps.append(observed_at)
     if len(records) < 80:
         raise ValueError(
             "At least 80 unique labelled observations are required for four disjoint splits"
@@ -180,7 +237,12 @@ def load_dataset(dataset: Path, manifest: Path):
         ]
     )
     labels = np.array([record["label"] for record in records])
-    return vectors, labels, groups, records, provenance
+    ingestion = {
+        "records_read": input_records,
+        "exact_duplicates_removed": duplicates_removed,
+        "records_retained": len(records),
+    }
+    return vectors, labels, groups, records, timestamps, provenance, ingestion
 
 
 def split_indices(labels, groups, seed=42):
@@ -211,6 +273,88 @@ def split_indices(labels, groups, seed=42):
         if len(np.unique(labels[subset])) != 2:
             raise ValueError(f"{name} lacks class support; obtain more independent labelled groups")
     return splits
+
+
+def _split_summary(splits, groups, timestamps, labels):
+    seconds = np.asarray([value.timestamp() for value in timestamps], dtype=np.float64)
+    return {
+        "split_sizes": {name: len(indices) for name, indices in splits.items()},
+        "splits": {
+            name: {
+                "records": len(indices),
+                "groups": len(set(groups[indices].tolist())),
+                "class_counts": {
+                    "benign": int(np.count_nonzero(labels[indices] == 0)),
+                    "phishing": int(np.count_nonzero(labels[indices] == 1)),
+                },
+                "earliest_observed_at": datetime.fromtimestamp(
+                    float(seconds[indices].min()), UTC
+                ).isoformat(),
+                "latest_observed_at": datetime.fromtimestamp(
+                    float(seconds[indices].max()), UTC
+                ).isoformat(),
+            }
+            for name, indices in splits.items()
+        },
+    }
+
+
+def temporal_split_indices(labels, groups, timestamps):
+    if not len(labels) or len(labels) != len(groups) or len(labels) != len(timestamps):
+        raise ValueError("Labels, groups and timestamps must have equal lengths")
+    if any(
+        not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None
+        for value in timestamps
+    ):
+        raise ValueError("Temporal evaluation requires timezone-aware timestamps")
+
+    seconds = np.asarray([value.astimezone(UTC).timestamp() for value in timestamps])
+    cutoffs = np.quantile(seconds, [0.55, 0.70, 0.85], method="nearest")
+    if not np.isfinite(cutoffs).all() or not np.all(np.diff(cutoffs) > 0):
+        raise ValueError("Temporal evaluation requires observations across four distinct periods")
+
+    group_rows = {}
+    for index, group in enumerate(groups):
+        group_rows.setdefault(group, []).append(index)
+
+    split_names = ("train", "calibration", "validation", "test")
+    splits = {name: [] for name in split_names}
+    excluded_groups = excluded_records = 0
+    for indices in group_rows.values():
+        earliest = seconds[indices].min()
+        latest = seconds[indices].max()
+        if latest < cutoffs[0]:
+            split = "train"
+        elif earliest >= cutoffs[0] and latest < cutoffs[1]:
+            split = "calibration"
+        elif earliest >= cutoffs[1] and latest < cutoffs[2]:
+            split = "validation"
+        elif earliest >= cutoffs[2]:
+            split = "test"
+        else:
+            excluded_groups += 1
+            excluded_records += len(indices)
+            continue
+        splits[split].extend(indices)
+
+    splits = {name: np.asarray(indices, dtype=np.int64) for name, indices in splits.items()}
+    for name, indices in splits.items():
+        if len(np.unique(labels[indices])) != 2:
+            raise ValueError(
+                f"Temporal {name} split lacks class support; obtain more independent "
+                "time-separated labelled groups"
+            )
+
+    metadata = {
+        "strategy": "temporal_grouped",
+        "temporal_holdout": True,
+        "groups_are_disjoint": True,
+        "cutoffs_utc": [datetime.fromtimestamp(float(value), UTC).isoformat() for value in cutoffs],
+        "excluded_cross_boundary_groups": excluded_groups,
+        "excluded_cross_boundary_records": excluded_records,
+        **_split_summary(splits, groups, timestamps, labels),
+    }
+    return splits, metadata
 
 
 def preprocess_fit(X):
@@ -244,20 +388,44 @@ def select_threshold(labels, probabilities):
     return max(candidates)[2] if candidates else 0.5
 
 
-def train_evaluate(dataset: Path, manifest: Path, output: Path, seed=42) -> dict:
+def train_evaluate(
+    dataset: Path,
+    manifest: Path,
+    output: Path,
+    seed=42,
+    split_strategy="temporal_grouped",
+) -> dict:
     if output.exists() and any(output.iterdir()):
         raise ValueError(
             "Output must be empty; preserve previous runs and untouched test decisions"
         )
     output.mkdir(parents=True, exist_ok=True)
-    X, y, groups, records, provenance = load_dataset(dataset, manifest)
-    splits = split_indices(y, groups, seed)
+    X, y, groups, records, timestamps, provenance, ingestion = load_dataset(dataset, manifest)
+    if split_strategy == "temporal_grouped":
+        splits, split_metadata = temporal_split_indices(y, groups, timestamps)
+    elif split_strategy == "random_grouped":
+        splits = split_indices(y, groups, seed)
+        split_metadata = {
+            "strategy": split_strategy,
+            "temporal_holdout": False,
+            "groups_are_disjoint": True,
+            **_split_summary(splits, groups, timestamps, y),
+        }
+    else:
+        raise ValueError(f"Unsupported split strategy: {split_strategy}")
     # Targets are written before accessing final test metrics.
-    (output / "release_targets.json").write_text(json.dumps(RELEASE_TARGETS, indent=2))
+    (output / "release_targets.json").write_text(
+        json.dumps(RELEASE_TARGETS, indent=2), encoding="utf-8", newline="\n"
+    )
     split_manifest = {
         name: [records[i]["record_id"] for i in subset] for name, subset in splits.items()
     }
-    (output / "splits.json").write_text(json.dumps(split_manifest, indent=2))
+    (output / "splits.json").write_text(
+        json.dumps(split_manifest, indent=2), encoding="utf-8", newline="\n"
+    )
+    (output / "split_metadata.json").write_text(
+        json.dumps(split_metadata, indent=2), encoding="utf-8", newline="\n"
+    )
     shortcuts = single_feature_shortcuts(X[splits["train"]], y[splits["train"]])
     experiments = []
     deployment = None
@@ -334,7 +502,7 @@ def train_evaluate(dataset: Path, manifest: Path, output: Path, seed=42) -> dict
                     for group in group_names
                 },
                 "release_gate": "passed"
-                if release_gate(result) and not shortcuts and provenance["kind"] == "real_labelled"
+                if deployment_eligible(result, provenance["kind"], shortcuts, split_strategy)
                 else "failed",
             }
         )
@@ -375,6 +543,8 @@ def train_evaluate(dataset: Path, manifest: Path, output: Path, seed=42) -> dict
                 "supported_missingness_patterns": patterns,
                 "feature_ranges": ranges,
                 "dataset_manifest": provenance,
+                "split_strategy": split_strategy,
+                "split_metadata_sha256": canonical_hash(split_metadata),
                 "split_manifest_sha256": canonical_hash(split_manifest),
                 "release_targets": RELEASE_TARGETS,
             }
@@ -386,6 +556,10 @@ def train_evaluate(dataset: Path, manifest: Path, output: Path, seed=42) -> dict
         "schema_version": "evaluation-v2",
         "created_at": datetime.now(UTC).isoformat(),
         "provenance": provenance,
+        "dataset_ingestion": ingestion,
+        "split_strategy": split_strategy,
+        "split_metadata": split_metadata,
+        "split_metadata_sha256": canonical_hash(split_metadata),
         "experiments": experiments,
         "shortcut_findings_train_only": shortcuts,
         "dot_count_gt_3_baseline": dot_baseline,
@@ -400,20 +574,26 @@ def train_evaluate(dataset: Path, manifest: Path, output: Path, seed=42) -> dict
             name: importlib.metadata.version(name) for name in ["numpy", "scikit-learn", "xgboost"]
         },
         "limitations": [
-            "Random grouped holdout; temporal generalization has not been established.",
+            (
+                "Temporal evaluation excludes domain/campaign groups that span cutoff boundaries."
+                if split_strategy == "temporal_grouped"
+                else "Random grouped holdout; temporal generalization has not been established."
+            ),
             "Runtime abstains for missingness patterns or feature ranges absent from training.",
             "Source licensing/labels require human verification; a manifest alone is not legal approval.",
         ],
     }
     (output / "results.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False), encoding="utf-8"
+        json.dumps(report, indent=2, allow_nan=False), encoding="utf-8", newline="\n"
     )
     (output / "checksums.txt").write_text(
         "\n".join(
             hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name
             for p in sorted(output.iterdir())
             if p.is_file()
-        )
+        ),
+        encoding="utf-8",
+        newline="\n",
     )
     return report
 
@@ -424,8 +604,15 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--split-strategy",
+        choices=("temporal_grouped", "random_grouped"),
+        default="temporal_grouped",
+    )
     args = parser.parse_args()
-    report = train_evaluate(args.dataset, args.manifest, args.output, args.seed)
+    report = train_evaluate(
+        args.dataset, args.manifest, args.output, args.seed, args.split_strategy
+    )
     print(
         json.dumps(
             {

@@ -13,13 +13,15 @@ import tempfile
 import time
 import urllib.request
 from pathlib import Path
+from datetime import UTC,datetime,timedelta
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+TRUST_CHECK="--trust" in sys.argv
 CNN_EVIDENCE = "--cnn" in sys.argv
-OUT = ROOT / ("artifacts/cnn" if CNN_EVIDENCE else "artifacts/verification")
+OUT = ROOT / ("artifacts/trust" if TRUST_CHECK else "artifacts/cnn" if CNN_EVIDENCE else "artifacts/verification")
 WEB_PORT = int(os.getenv("LOCAL_WEB_PORT", "3000"))
 WEB = f"http://localhost:{WEB_PORT}"
 os.environ["WEB_TEST_URL"] = WEB
@@ -140,6 +142,14 @@ def main():
                     ALLOW_REGISTRATION="true",
                     WEB_ORIGINS=WEB,
                 )
+                if TRUST_CHECK:
+                    stamp=datetime.now(UTC)
+                    snapshot=Path(tmp)/"fixture.json"
+                    snapshot.write_text(json.dumps([{"source":"fixture","license":"internal-test","quality":"reviewed",
+                    "authorized":True,"state":"available","hosts":["fixture.example"],
+                    "observed_at":stamp.isoformat(),"expires_at":(stamp+timedelta(minutes=10)).isoformat()}]))
+                    env.update(MPHISH_INTEL_FILE=str(snapshot),MPHISH_INTEL_SHA256=hashlib.sha256(snapshot.read_bytes()).hexdigest(),
+                    ML_CNN_ARTIFACT_PATH="",ENABLE_RDAP="false")
                 subprocess.run(
                     [
                         sys.executable,
@@ -211,6 +221,10 @@ def run(context, worker, eid, env, api_server):
     page.get_by_label("Website URL").fill("https://example.com/private?token=ignored")
     page.get_by_role("button", name="Check a website").click()
     expect(page.get_by_role("button", name="Start investigation")).to_be_visible()
+    if TRUST_CHECK:
+        page.get_by_role("button",name="Quick Trust Score check").click()
+        expect(page.locator(".trust-panel")).to_contain_text("Insufficient Evidence")
+        checks.append("authenticated unscored quick check")
     capture("checker", True)
     tick = time.perf_counter()
     page.get_by_role("button", name="Start investigation").click()
@@ -420,6 +434,42 @@ def run(context, worker, eid, env, api_server):
     else:
         raise AssertionError("No renewed API check")
     checks.append("automatic renewal on next website check")
+    if TRUST_CHECK:
+        target.bring_to_front()
+        with context.expect_page() as opened:
+            worker.evaluate("()=>chrome.tabs.create({url:chrome.runtime.getURL('popup.html'),active:false})")
+        popup=opened.value
+        expect(popup.locator(".gauge strong")).to_have_text("22")
+        popup.get_by_role("button",name="Request investigation").click()
+        for _ in range(60):
+            history=context.request.get(API+"/investigations").json()["data"]
+            job=next((r for r in history if r["url"]=="https://fixture.example/"),None)
+            if job:
+                break
+            popup.wait_for_timeout(150)
+        assert job and job["trust"]["state"]=="pending"
+        subprocess.run([sys.executable,"-c","from backend.app.jobs import run_job;import sys;run_job(sys.argv[1])",job["id"]],env=env,check=True)
+        expect(popup.get_by_role("button",name="View full report")).to_be_visible(timeout=15000)
+        detail=context.request.get(API+"/investigations/"+job["id"]).json()["data"]
+        assert detail["trust"]["score"]==22 and "never-upload" not in str(detail)
+        assert worker.evaluate("""async id=>{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+        const k="report:"+tab.id;const r=(await chrome.storage.session.get(k))[k];
+        return r.value.report?.trust?.assessment_id===id && (await chrome.action.getBadgeText({tabId:tab.id}))==="22"}""",job["id"])
+        popup.screenshot(path=str(OUT/"popup.png"),full_page=True)
+        with context.expect_page() as new_page:
+            popup.get_by_role("button",name="View full report").click()
+        report=new_page.value
+        expect(report.locator(".trust-ring strong")).to_have_text("22")
+        assert report.url.endswith("/"+job["id"])
+        expect(report.locator(".trust-panel")).to_contain_text("Listed destination")
+        report.locator(".trust-panel").screenshot(path=str(OUT/"trust.png"))
+        report.set_viewport_size({"width":375,"height":800})
+        assert report.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        report.goto(WEB+"/investigations")
+        expect(report.locator(".recent-row").filter(has_text="fixture.example")).to_contain_text("22/100")
+        report.close()
+        popup.close()
+        checks.append("one ID and score across MV3 badge, popup, queued worker, mobile report and dashboard history")
     if "--account-change" in sys.argv:
         assert context.request.post(API + "/auth/logout", headers={"Origin": WEB}).ok
         target.goto("https://fixture.example/signed-out")

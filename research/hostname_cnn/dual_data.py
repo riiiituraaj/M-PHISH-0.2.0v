@@ -25,7 +25,7 @@ def digest(path):
 
 
 def dump(path, data):
-    path.write_text(json.dumps(data, indent=2, allow_nan=False), encoding="utf8")
+    path.write_text(json.dumps(data, indent=2, allow_nan=False), encoding="utf8", newline="\n")
 
 
 def read(source):

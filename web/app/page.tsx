@@ -17,7 +17,10 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Core } from "../components/core";
-import { createInvestigation, normalizeUrl, localAddress } from "../lib/api";
+import { TrustPanel } from "../components/trust";
+import { MessageCheck } from "../components/message";
+import { privateAddressHints } from "../lib/trust";
+import { request,Report,createInvestigation, normalizeUrl, localAddress } from "../lib/api";
 import { useInvestigations } from "../lib/useInvestigations";
 import { ErrorNotice, useSession } from "../components/auth";
 import { Connection } from "./browser-status";
@@ -67,6 +70,17 @@ export default function Home() {
   const [focused, setFocused] = useState(false);
   const [url, setUrl] = useState("");
   const [result, setResult] = useState<ReturnType<typeof localAddress>>();
+  const [quick,setQuick]=useState<{owner:string;data:Report}>();
+  const [visual,setVisual]=useState(false);
+  async function quickCheck(){
+    if(!result || !user || busy)return;
+    setBusy(true);setError(null);setQuick(undefined);
+    try{
+      const data=await request<Report>("/api/v1/quick-check",{method:"POST",body:JSON.stringify({url:result.origin})});
+      if(data.url!==result.origin)throw Error("This check returned a different address.");
+      setQuick({owner:user.id,data});
+    }catch(e){setError(e);}finally{setBusy(false);}
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   let origin = "";
@@ -78,7 +92,8 @@ export default function Home() {
     setError(null);
     try {
       const check = localAddress(url);
-      setUrl(check.origin);
+      check.reasons.push(...privateAddressHints(url));
+      setQuick(undefined);setUrl(check.origin);
       setResult(check);
     } catch {
       setError(
@@ -92,7 +107,7 @@ export default function Home() {
     if (!result || busy) return;
     setBusy(true);
     try {
-      const job = await createInvestigation(result.origin);
+      const job = await createInvestigation(result.origin,visual);
       router.push("/investigations/" + encodeURIComponent(job.id));
     } catch (e) {
       setError(e);
@@ -201,6 +216,11 @@ export default function Home() {
                     An investigation sends only the address above to your
                     account. It leaves out private paths and queries.
                   </p>
+                  <div className="button-row">
+                    <button className="secondary-action" disabled={busy} onClick={quickCheck}>Quick Trust Score check</button>
+                  </div>
+                  {quick?.owner===user.id && quick?.data.url===result.origin && <TrustPanel data={quick.data}/>}
+                  <label className="visual-consent"><input type="checkbox" checked={visual} onChange={e=>setVisual(e.target.checked)}/> Allow an offline visual check of the public page during investigation, where available.</label>
                   <button
                     className="secondary-action"
                     disabled={busy}
@@ -214,6 +234,7 @@ export default function Home() {
               )}
             </section>
           )}
+          <MessageCheck choose={value=>{if(!busy){setUrl(value);setQuick(undefined);setError(null);setResult(localAddress(value));document.getElementById("target")?.focus();}}}/>
           <Link href="/browser" className="more">
             <Chrome size={20} /> Get browser protection{" "}
             <ArrowUpRight size={16} />

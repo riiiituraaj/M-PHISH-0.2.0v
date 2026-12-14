@@ -18,6 +18,10 @@ class DeceptiveClaimAnalysis:
 
 
 PATTERNS = {
+    "Credential request": r"(enter|confirm|send|share|verify).{0,25}(password|one.time code|otp|pin\b)|पासवर्ड.{0,16}(दर्ज|भेज)|introduzca.{0,15}contraseña",
+    "Payment request": r"(pay now|wire transfer|send.{0,20}(money|crypto|gift card)|भुगतान करें|pague ahora)",
+    "Security warning": r"(device.{0,15}infected|unauthorized access detected|security alert|virus detected)",
+    "Urgent verification": r"(verify.{0,25}(immediately|or lose)|तुरंत.{0,20}(सत्यापित|करें)|verifique.{0,20}ahora)",
     "Account suspension pressure": r"account.{0,35}(suspend|closed|deactivat)",
     "Urgent action request": r"(act now|immediate action|urgent verification|within 24 hours)",
     "Guaranteed reward claim": r"(guaranteed.{0,25}(profit|return|reward)|you have won)",

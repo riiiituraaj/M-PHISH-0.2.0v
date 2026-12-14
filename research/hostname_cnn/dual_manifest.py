@@ -10,6 +10,7 @@ from time import perf_counter
 import numpy as np
 import psutil
 
+from backend.app import APP_VERSION
 from backend.app.services.ml.url_cnn import UrlCnnModel
 
 
@@ -61,6 +62,7 @@ def profile(folder):
 
     manifest = {
         "schema_version": "dual-model-manifest-v1",
+        "app_version": APP_VERSION,
         "model_id": "m-phish-dual-cnn",
         "model_version": a["model_version"],
         "task": "Estimate the published phishing label of a hostname, optionally with passive HTML measurements.",
@@ -117,7 +119,7 @@ def profile(folder):
         "policy": "Research diagnostics only. Excluded from risk scores and interventions.",
     }
     (folder / "model-manifest-v1.json").write_text(
-        json.dumps(manifest, indent=2, allow_nan=False), encoding="utf8"
+        json.dumps(manifest, indent=2, allow_nan=False), encoding="utf8", newline="\n"
     )
 
 

@@ -47,6 +47,9 @@ def fetch(url, deadline):
             certificate = sock.getpeercert()
             tls = {
                 "available": True,
+                "chain_validated": True,
+                "hostname_validated": True,
+                "protocol": sock.version() if hasattr(sock, "version") else None,
                 "not_after": certificate.get("notAfter"),
                 "issuer": certificate.get("issuer"),
             }
@@ -118,12 +121,9 @@ def collect(payload: Target):
                 result["visual_analysis"] = inspect_visual(
                     html,
                     payload.visual_consent,
-                    sensitive=bool(
-                        result.get("password_inputs") or "card" in result.get("fields", [])
-                    ),
+                    sensitive=bool(result.get("controls") or result.get("forms")),
                 )
                 result.update(
-                    raw_html=html,
                     final_url=redact_url(target),
                     redirect_chain=chain,
                     redirect_count=len(chain),

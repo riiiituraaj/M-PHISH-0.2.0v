@@ -10,19 +10,15 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from .core.network import parse_target, redact_url
 from .services.campaign.analyzer import analyze_campaign_similarity
-from .services.claims.analyzer import analyze_deceptive_claims
 from .services.context.engine import build_relationships
 from .services.domain.analyzer import analyze as domain_unavailable
 from .services.domain.rdap import CachedRegistration
-from .services.download.analyzer import analyze_download
-from .services.identity.analyzer import analyze_identity
 from .services.ml.registry import Run, elapsed, infer
 from .services.ml.registry import select_warning_model as select_warning_model
 from .services.observations import page_available, registrable_domain
-from .services.privacy.analyzer import analyze_privacy
 from .services.risk.engine import assess
-from .services.synthetic.analyzer import analyze_synthetic_content
 from .services.trust.engine import compute_authenticity, compute_digital_trust_profile
+from .services.trust.fusion import fuse
 from .services.webpage.analyzer import analyze_sync, parse_html, unavailable
 
 NEW_DOMAIN_DAYS = 30
@@ -125,19 +121,74 @@ def analyze_url(url):
                 12,
             )
         )
+    import math
+    from collections import Counter
+
+    from .services.identity.analyzer import KNOWN_SERVICES
+    from .services.observations import host_matches
+
+    try:
+        decoded = host.encode("ascii").decode("idna").casefold()
+    except UnicodeError:
+        decoded = host
+    skeleton = decoded.translate(str.maketrans("аеорсхуіӏοα", "aeopcxyiloa"))
+    features.update(
+        idn="xn--" in host,
+        shortener=host in {"bit.ly", "t.co", "tinyurl.com", "is.gd", "goo.gl"},
+        hostname_entropy=round(
+            -sum(n / len(host) * math.log2(n / len(host)) for n in Counter(host).values()), 3
+        ),
+        complex_host=len(host) > 65 or features["subdomain_count"] >= 4 or host.count("-") >= 5,
+    )
+    lookalike = any(
+        any(len(k) >= 5 and k in skeleton for k in s["keywords"])
+        and not any(host_matches(host, d) for d in s["official_domains"])
+        for s in KNOWN_SERVICES
+    )
+    for condition, title, why, weight in (
+        (
+            features["idn"],
+            "Internationalized hostname",
+            "Check the spelling. International characters are commonly legitimate.",
+            0,
+        ),
+        (
+            lookalike,
+            "Possible brand lookalike",
+            "A brand or similar characters appear outside a listed domain. Check the spelling independently.",
+            8,
+        ),
+        (
+            features["shortener"],
+            "Short link service",
+            "The original destination may be hidden. The private path is omitted.",
+            0,
+        ),
+        (
+            features["complex_host"],
+            "Complex hostname",
+            "Many labels, separators or a long name can obscure the registered domain.",
+            6,
+        ),
+    ):
+        if condition:
+            evidence.append(
+                ev("URL", title, why, "url_analyzer", 0.6, "MEDIUM" if weight else "INFO", weight)
+            )
     return features, evidence
 
 
 def quick_check(url):
     url = redact_url(url)
     features, evidence = analyze_url(url)
-    score = min(100, sum(item["weight"] for item in evidence))
     warning = bool(evidence)
-    return {
+    result = {
+        "id": str(uuid4()),
+        "created_at": now(),
+        "evidence": evidence,
         "status": "complete",
         "url": url,
         "hostname": urlsplit(url).hostname,
-        "score": score,
         "tier": "MEDIUM" if warning else "UNKNOWN",
         "deep_required": warning,
         "top_reasons": [e["title"] for e in evidence[:3]],
@@ -145,6 +196,18 @@ def quick_check(url):
         "assessment_state": "INSUFFICIENT_EVIDENCE",
         "summary": "URL-only checks cannot establish page safety.",
     }
+
+    trust = fuse(result, "quick")
+    result.update(
+        trust=trust,
+        score=trust["score"],
+        assessment_state=trust["state"].upper()
+        if trust["score"] is not None
+        else "INSUFFICIENT_EVIDENCE",
+        deep_required=warning or bool(trust["findings"]),
+        summary=trust["classification"],
+    )
+    return result
 
 
 def build_report(
@@ -193,7 +256,7 @@ def build_report(
     if remote and fixture_html is None:
         registration = domain.get("registration") or {}
         if registration.get("availability") != "available":
-            registration = rdap.lookup(urlsplit(url).hostname)
+            registration = rdap.lookup(urlsplit(page.get("final_url") or url).hostname)
         domain["registration"] = registration
         age = registration.get("age_days")
         if registration.get("availability") == "available" and isinstance(age, int):
@@ -253,7 +316,16 @@ def build_report(
     )
     started = time.perf_counter()
     observed_origin = page.get("final_url") or url
-    identity = analyze_identity(observed_origin, page, raw_html)
+    from .services.claims.analyzer import DeceptiveClaimAnalysis
+    from .services.download.analyzer import DownloadSafetyAssessment
+    from .services.identity.analyzer import IdentityAnalysis
+    from .services.privacy.analyzer import PrivacyAssessment
+    from .services.synthetic.analyzer import SyntheticWebAnalysis
+    from .services.webpage.analyzer import derive
+
+    derived = page.pop("_derived", None) or derive(observed_origin, page, raw_html)
+    identity = IdentityAnalysis(**derived["identity"])
+    page.pop("title", None)
     page["destination_relationship"] = identity.destination_relationship
     if page.get("password_inputs") and identity.destination_relationship == "unrelated":
         evidence.append(
@@ -279,9 +351,9 @@ def build_report(
                 25,
             )
         )
-    privacy = analyze_privacy(raw_html, page)
-    synthetic = analyze_synthetic_content(raw_html, page)
-    claims = analyze_deceptive_claims(url, page, raw_html)
+    privacy = PrivacyAssessment(**derived["privacy"])
+    synthetic = SyntheticWebAnalysis(**derived["synthetic"])
+    claims = DeceptiveClaimAnalysis(**derived["claims"])
     identity_context = context | {
         "brand_name_mismatch": identity.is_impersonation_suspected
         if page_available(page)
@@ -347,7 +419,7 @@ def build_report(
         evidence,
         model_threshold=prediction.threshold,
     )
-    download = analyze_download(url, page, raw_html, overall_trust=profile.overall_trust)
+    download = DownloadSafetyAssessment(**derived["download"])
     if download.has_download and download.is_executable_or_script:
         evidence.append(
             ev(
@@ -481,7 +553,7 @@ def build_report(
         consent=context.get("_ai_enabled", False),
     )
     public_context = {k: v for k, v in context.items() if not k.startswith("_")}
-    return {
+    report = {
         "id": investigation_id or str(uuid4()),
         "contract_version": "2.0",
         "policy_version": "evidence-policy-v2",
@@ -556,3 +628,30 @@ def build_report(
             "safe_route": identity.safe_route,
         },
     }
+
+    trust = fuse(report)
+    report.update(
+        trust=trust,
+        expires_at=trust["expires_at"],
+        recommendation=trust["recommendation"],
+        what_to_do=trust["recommendation"],
+    )
+    report["digital_trust_profile"].update(
+        overall_trust=trust["score"], policy_version=trust["methodology"]
+    )
+    if trust["score"] is not None:
+        report["assessment_state"] = "ASSESSED"
+        report["summary"] = trust["classification"]
+    if trust["critical_actions"]:
+        report["summary"] = "Review this action before continuing."
+    report["trust_before_you_act"].update(
+        banner_message=report["summary"], recommended_action=trust["recommendation"]
+    )
+    report["events"].append(
+        {
+            "event_type": "M-PHISH Trust Score",
+            "message": trust["classification"] + " · " + trust["methodology"],
+            "timestamp": created,
+        }
+    )
+    return report

@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI
 
+from . import APP_VERSION
 from .analysis import build_report, quick_check
 from .api import install
 from .core.config import settings
@@ -51,7 +52,7 @@ async def lifespan(app):
 configure_logging(settings.log_level)
 app = FastAPI(
     title="M-PHISH",
-    version="0.4.0",
+    version=APP_VERSION,
     lifespan=lifespan,
     docs_url=None,
     redoc_url=None,

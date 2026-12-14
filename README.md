@@ -32,6 +32,20 @@ The Next.js dashboard and Chromium MV3 extension use a FastAPI service. Account 
 
 Use Python 3.12 and a recent Node.js release. CI targets Node 22. Local verification used Node 24. Run from the project root with an activated virtual environment. Keep local environment files out of source control. Supply configuration as process environment variables.
 
+The recommended containerized local stack runs PostgreSQL, Redis, the API, dispatcher,
+worker, passive collector and Next.js dashboard together:
+
+```sh
+docker compose --env-file deploy/local.env up -d --build
+docker compose --env-file deploy/local.env ps
+docker compose --env-file deploy/local.env run --rm extension-builder
+```
+
+The extension builder is an optional Docker Compose `tools` profile service. It
+packages the Chromium extension into `extension/release/`; load the unpacked
+runtime or ZIP only in a dedicated test profile. The browser extension itself
+cannot run inside a Linux container because it requires Chrome or Chromium.
+
 ```sh
 python -m pip install -r backend/requirements-dev.lock
 npm --prefix web ci
@@ -70,7 +84,7 @@ starting or restarting the API:
 ```powershell
 $env:CRAWLER_URL = "http://127.0.0.1:8001"
 $env:ML_CNN_ARTIFACT_PATH = "$PWD\artifacts\cnn\url_cnn.json"
-$env:ML_CNN_ARTIFACT_SHA256 = "63368b16c66ad06bfba73b3f027495257dcd7eb992132a29c6021ca8457eebcf"
+$env:ML_CNN_ARTIFACT_SHA256 = "faa6b8c188efe1996f15243964e543b3b41c56bdaed7ef04973ecf55a265e6ee"
 $env:ML_CNN_ALLOW_UNGATED = "true"
 $env:ML_RESEARCH_RESULTS = "$PWD\artifacts\cnn\results.json"
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --no-access-log

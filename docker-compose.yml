@@ -11,16 +11,26 @@ services:
       test: ["CMD-SHELL", "pg_isready -U mphish"]
       interval: 5s
       retries: 10
+      timeout: 5s
+    restart: unless-stopped
   redis:
     image: redis:7-alpine
     command: ["redis-server", "--appendonly", "yes"]
     volumes: ["queue:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
   migrate:
     build: {context: ., dockerfile: backend/Dockerfile}
     command: ["python", "-m", "alembic", "-c", "backend/alembic.ini", "upgrade", "head"]
     environment: &local
       DATABASE_URL: ${LOCAL_DATABASE_URL:?Provide a matching local PostgreSQL DSN for db}
       REDIS_URL: redis://redis:6379/0
+      CRAWLER_URL: http://collector:8081
+      LOCAL_WORKER: "false"
       APP_ENV: development
       EXTENSION_IDS: ${EXTENSION_IDS:-}
       WEB_ORIGINS: http://localhost:${LOCAL_WEB_PORT:-3000},http://127.0.0.1:${LOCAL_WEB_PORT:-3000}
@@ -30,20 +40,46 @@ services:
     build: {context: ., dockerfile: backend/Dockerfile}
     environment: *local
     ports: ["127.0.0.1:${LOCAL_API_PORT:-8000}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready',timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
     depends_on:
       migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      collector: {condition: service_healthy}
   dispatcher:
     build: {context: ., dockerfile: backend/Dockerfile}
     environment: *local
     command: ["python", "-m", "backend.app.jobs"]
     healthcheck: {disable: true}
+    restart: unless-stopped
     depends_on:
       migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
   worker:
     build: {context: ., dockerfile: backend/Dockerfile}
     environment: *local
     command: ["python", "-m", "backend.app.worker"]
     healthcheck: {disable: true}
+    restart: unless-stopped
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      collector: {condition: service_healthy}
+  collector:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment:
+      APP_ENV: collector
+    command: ["uvicorn", "backend.app.collector:app", "--host", "0.0.0.0", "--port", "8081", "--no-access-log", "--limit-concurrency", "4"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health',timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
     depends_on:
       migrate: {condition: service_completed_successfully}
   web:
@@ -55,6 +91,20 @@ services:
         LOCAL_WEB_BUILD: "true"
         NEXT_PUBLIC_REGISTRATION: "true"
     ports: ["127.0.0.1:${LOCAL_WEB_PORT:-3000}:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+  extension-builder:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: Dockerfile.extension
+    volumes:
+      - ./extension:/workspace/extension
+      - ./web/lib:/workspace/web/lib:ro
+      - ./web/package.json:/workspace/web/package.json:ro
+    working_dir: /workspace/extension
+    command: ["sh", "-c", "npm ci --no-fund && npm run package"]
 volumes:
   database:
   queue:

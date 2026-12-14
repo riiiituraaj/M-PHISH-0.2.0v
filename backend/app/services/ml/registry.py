@@ -28,6 +28,7 @@ class Run(StrictModel):
     calibration: str | None = None
     error_category: str | None = None
     artifact_sha256: str | None = None
+    threshold_distance: float | None = None
 
 
 def select_warning_model(linear: Prediction, cnn: Prediction) -> Prediction:
@@ -52,6 +53,13 @@ def _predict(host, counts=None):
     model = get_url_cnn()
     if model.artifact is None:
         return Prediction(reason="Hostname model unavailable."), "unavailable", "artifact", None
+    if len(host) > model.artifact["max_length"] or host.replace(".", "").isdigit():
+        return (
+            Prediction(reason="Outside supported model input range."),
+            "unavailable",
+            "out_of_distribution",
+            model.sha256,
+        )
     with np.errstate(all="raise", under="ignore"):
         prediction = model.predict_hostname(host, page_counts=counts)
     if prediction.availability != "available":
@@ -136,5 +144,8 @@ def infer(host, features, domain, page, context):
             artifact_sha256=sha,
         )
     )
+    for run, pred in zip(runs, (linear, cnn), strict=True):
+        if pred.threshold is not None and pred.calibrated_probability is not None:
+            run.threshold_distance = round(abs(pred.calibrated_probability - pred.threshold), 6)
     selected = select_warning_model(linear, cnn if state == "available" else Prediction())
     return linear, cnn, selected, runs

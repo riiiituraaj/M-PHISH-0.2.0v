@@ -17,6 +17,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from . import APP_VERSION
 from .contracts import (
     DynamicTrustRequest,
     ExchangeRequest,
@@ -28,6 +29,7 @@ from .contracts import (
 )
 from .core import security as auth
 from .core import storage as db
+from .services.trust.fusion import current, unavailable
 
 logger = logging.getLogger("m_phish.api")
 PUBLIC = {
@@ -156,7 +158,7 @@ def install(app, build_report, quick_check):
     @app.get("/api/health")
     @app.get("/api/v1/health")
     def health(request: Request):
-        data = {"status": "ok", "service": "m-phish", "version": "0.4.0"}
+        data = {"status": "ok", "service": "m-phish", "version": APP_VERSION}
         return envelope(request, data) if "/v1/" in request.url.path else data
 
     @app.get("/api/v1/ready")
@@ -404,6 +406,7 @@ def install(app, build_report, quick_check):
                 "id": iid,
                 "url": payload.url,
                 "status": "QUEUED",
+                "trust": unavailable(iid, payload.url, "QUEUED", iso(stamp)),
                 "created_at": iso(stamp),
             },
         )
@@ -420,11 +423,12 @@ def install(app, build_report, quick_check):
                 )
             ).first()
         if row:
-            return json.loads(row[0])
+            return current(json.loads(row[0]), datetime.now(UTC))
         if report_only:
             raise HTTPException(409, "Report is not ready.")
         return {
             "id": job["id"],
+            "trust": unavailable(job["id"], job["url"], job["status"], iso(job["created_at"])),
             "url": job["url"],
             "status": job["status"],
             "error": job["error"],
@@ -476,10 +480,11 @@ def install(app, build_report, quick_check):
             )
             rows = conn.execute(stmt).mappings().all()
         values = [
-            json.loads(row["payload"])
+            current(json.loads(row["payload"]), datetime.now(UTC))
             if row["payload"]
             else {
                 "id": row["id"],
+                "trust": unavailable(row["id"], row["url"], row["status"], iso(row["created_at"])),
                 "url": row["url"],
                 "status": row["status"],
                 "created_at": iso(row["created_at"]),

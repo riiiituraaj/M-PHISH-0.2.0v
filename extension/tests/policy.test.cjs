@@ -4,15 +4,9 @@ const ts = require("typescript");
 const vm = require("node:vm");
 const path = require("node:path");
 const fs = require("node:fs");
-const code = ts.transpileModule(
-  fs.readFileSync(path.join(__dirname, "../src/policy.ts"), "utf8"),
-  {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2020,
-    },
-  },
-).outputText;
+const code=require("esbuild").buildSync({
+  entryPoints:[path.join(__dirname,"../src/policy.ts")],bundle:true,write:false,format:"cjs"
+}).outputFiles[0].text;
 const moduleValue = { exports: {} };
 vm.runInNewContext(code, {
   module: moduleValue,

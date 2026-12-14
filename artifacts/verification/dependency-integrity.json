@@ -1,6 +1,6 @@
 {
   "scope": "Offline local check. Installed Python versions and runtime RECORD hashes, npm registry URLs, SHA-512 metadata and installed versions. Optional platform packages may be absent. Installed metadata is not independent authentication. No vulnerability, license or platform clearance.",
-  "at": "2026-12-14T03:56:55.624449+00:00",
+  "at": "2026-12-14T07:59:45.905795+00:00",
   "locks": {
     "backend/requirements-cnn.lock": "94fa06be3657379a5d6fe94825ae45985d9741b2a5360ea8438eca2920dfd06f",
     "backend/requirements-dev.lock": "36383269e9383592a973e71738b12e6353641c0e59e4ea818a08607339a1202f",
@@ -11,7 +11,7 @@
   },
   "python": {
     "unique_pins_matched": 88,
-    "runtime_files_matching_installed_RECORD": 3602,
+    "runtime_files_matching_installed_RECORD": 3605,
     "runtime_entries_without_record_hash": 1999
   },
   "web": {

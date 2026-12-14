@@ -44,7 +44,7 @@ In the API terminal, set these PowerShell variables before starting or restartin
 
 ```powershell
 $env:ML_CNN_ARTIFACT_PATH = "$PWD\artifacts\cnn\url_cnn.json"
-$env:ML_CNN_ARTIFACT_SHA256 = "63368b16c66ad06bfba73b3f027495257dcd7eb992132a29c6021ca8457eebcf"
+$env:ML_CNN_ARTIFACT_SHA256 = "faa6b8c188efe1996f15243964e543b3b41c56bdaed7ef04973ecf55a265e6ee"
 $env:ML_CNN_ALLOW_UNGATED = "true"
 $env:ML_RESEARCH_RESULTS = "$PWD\artifacts\cnn\results.json"
 .\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head

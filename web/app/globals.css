@@ -1338,3 +1338,40 @@ button.vertex:enabled:active {
     grid-template-rows: auto 1fr;
   }
 }
+
+
+.trust-panel {
+  --tone:#b3c8f0;
+  background:radial-gradient(ellipse at top left,#67c5ff1a,transparent 66%),var(--panel);
+  overflow-wrap:anywhere;
+  margin-block:16px;
+}
+.trust-panel.positive {--tone:#76efd0}
+.trust-panel.caution {--tone:#ffda91}
+.trust-panel.danger {--tone:#ffab96}
+.score-line {display:flex;align-items:center;gap:clamp(14px,3vw,30px);flex-wrap:wrap}
+.score-line>div:last-child {flex:1 1 175px}
+.score-line h2 {margin:8px 0;color:var(--tone);font-size:clamp(1.4rem,3vw,2rem)}
+.score-line p {margin:6px 0}
+.trust-panel small {color:var(--muted)}
+.trust-ring {width:clamp(118px,13vw,164px);aspect-ratio:1;display:grid;place-content:center;text-align:center;position:relative}
+.trust-ring strong {font-size:2.6rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.trust-ring svg {position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke:#ffffff17;stroke-width:6px}
+.trust-ring circle+circle {stroke:var(--tone);stroke-linecap:round;filter:drop-shadow(0 0 3px #a3eaff33)}
+@media(prefers-reduced-motion:no-preference){
+ .trust-ring circle+circle {animation:trust-reveal .65s ease-out}
+ @keyframes trust-reveal {from {stroke-dashoffset:100}}
+}
+.action-alert {border-left:3px solid #ffad86;padding:14px 18px;background:#70281355;margin-bottom:18px}
+.action-alert p {margin:4px 0}
+.check-row {border-top:1px solid var(--line);padding-block:12px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.check-row small {flex-basis:100%}
+.score-points {color:var(--tone);font-weight:700}
+.trust-panel details,.message-check {margin:12px 0}
+.trust-panel summary,.message-check summary {cursor:pointer;font-weight:650}
+.message-check label,.visual-consent {display:block;margin:16px 0}
+.message-check input,.message-check textarea {display:block;width:100%;max-width:100%;margin-top:8px}
+.message-check textarea {background:#0a1426;color:var(--ink);border:1px solid #869bc7;border-radius:12px;min-height:100px;padding:12px;font:inherit}
+.message-check button {white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.visual-consent input {width:auto;min-height:auto}
+

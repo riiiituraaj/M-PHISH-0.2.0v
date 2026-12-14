@@ -139,6 +139,6 @@ results = {
 }
 out = root / "artifacts/aegis"
 out.mkdir(exist_ok=True, parents=True)
-(out / "evaluation.json").write_text(json.dumps(results, indent=2))
-(out / "results.json").write_text(json.dumps(snapshot, indent=2))
+(out / "evaluation.json").write_text(json.dumps(results, indent=2), encoding="utf8", newline="\n")
+(out / "results.json").write_text(json.dumps(snapshot, indent=2), encoding="utf8", newline="\n")
 print({k: v for k, v in results.items() if k != "precision_recall_samples"})

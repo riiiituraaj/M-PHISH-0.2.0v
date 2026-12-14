@@ -186,7 +186,7 @@ def main():
         expect(page.get_by_text("25.0%; availability is separate from severity")).to_be_visible()
         expect(page.get_by_text("The page collector is not configured for this service.")).to_be_visible()
         expect(page.get_by_text("Research class: phishing-pattern")).to_be_visible()
-        expect(page.get_by_role("link", name="View offline research results and limitations")).to_have_attribute("href", "/research")
+        expect(page.get_by_role("link", name="View offline research results and limitations", exact=True)).to_have_attribute("href", "/research")
         assert "TRUSTED" not in page.locator("main").inner_text()
         assert "NaN" not in page.locator("main").inner_text()
         checks.append("queued-to-completed flow; unavailable/null results never become trusted or NaN")

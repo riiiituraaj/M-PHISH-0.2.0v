@@ -1,6 +1,6 @@
 {
   "checkpoint_sha256": "8d651c536e0395731bb432bb2740312ed354abe2c484916b2a08ba818c502800",
-  "artifact_sha256": "63368b16c66ad06bfba73b3f027495257dcd7eb992132a29c6021ca8457eebcf",
+  "artifact_sha256": "faa6b8c188efe1996f15243964e543b3b41c56bdaed7ef04973ecf55a265e6ee",
   "manifest_sha256": "2f6c1fbce1179724aefb18fbf956d172fc5170fd6bbe91d5daee9eab19d2000a",
   "host_variant": "wide",
   "page_lr": {

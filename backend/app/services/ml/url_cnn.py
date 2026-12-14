@@ -192,6 +192,34 @@ def conv_same(x: np.ndarray, weight: np.ndarray, bias: np.ndarray, dilation: int
     return columns @ weight.transpose(2, 1, 0).reshape(k * cin, cout) + bias
 
 
+def verify_artifact_checksum(
+    artifact_path: str | Path,
+    expected_checksum: str | None = None,
+    *,
+    sha256_file: str | Path | None = None,
+    require_lf: bool = True,
+) -> bytes:
+    """Read a CNN artifact, enforce LF line endings, and verify its SHA-256 digest."""
+    checksum = expected_checksum
+    if checksum is None and sha256_file is not None:
+        sidecar = Path(sha256_file).read_text(encoding="ascii").strip()
+        checksum = sidecar.split()[0] if sidecar else ""
+    if not checksum or not re.fullmatch(r"[A-Fa-f0-9]{64}", checksum.strip()):
+        raise ValueError("An explicit artifact SHA-256 is required")
+    file = Path(artifact_path)
+    if file.stat().st_size > MAX_ARTIFACT_BYTES:
+        raise ValueError("Artifact exceeds size limit")
+    with file.open("rb") as stream:
+        raw = stream.read(MAX_ARTIFACT_BYTES + 1)
+    if len(raw) > MAX_ARTIFACT_BYTES:
+        raise ValueError("Artifact exceeds size limit")
+    if require_lf and b"\r\n" in raw:
+        raise ValueError("Artifact uses CRLF line endings; normalize to LF before hashing")
+    if hashlib.sha256(raw).hexdigest() != checksum.strip().lower():
+        raise ValueError("Artifact checksum mismatch")
+    return raw
+
+
 class UrlCnnModel:
     def __init__(
         self,
@@ -209,17 +237,7 @@ class UrlCnnModel:
         if not path:
             return
         try:
-            if not checksum or len(checksum) != 64:
-                raise ValueError("An explicit artifact SHA-256 is required")
-            file = Path(path)
-            if file.stat().st_size > MAX_ARTIFACT_BYTES:
-                raise ValueError("Artifact exceeds size limit")
-            with file.open("rb") as stream:
-                raw = stream.read(MAX_ARTIFACT_BYTES + 1)
-            if len(raw) > MAX_ARTIFACT_BYTES:
-                raise ValueError("Artifact exceeds size limit")
-            if hashlib.sha256(raw).hexdigest() != checksum.lower():
-                raise ValueError("Artifact checksum mismatch")
+            raw = verify_artifact_checksum(path, checksum, require_lf=True)
             data = json.loads(raw)
             version = FEATURE_VERSIONS.get(data.get("format"))
             if version is None or data.get("alphabet") != ALPHABET:

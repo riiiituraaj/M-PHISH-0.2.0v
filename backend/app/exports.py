@@ -40,6 +40,20 @@ def report_pdf(report):
         p(report["recommendation"]),
         p("Observed evidence", "Heading2"),
     ]
+    if t := report.get("trust"):
+        content[3:4] = [
+            p(
+                "M-PHISH Trust Score | "
+                + (str(t["score"]) + "/100" if t["score"] is not None else "Unscored")
+                + " | "
+                + t["classification"],
+                "Heading2",
+            ),
+            p(f"{t['methodology']} | {t['confidence']} confidence | {t['coverage']}% coverage"),
+            p(t["rationale"]),
+            *[p(a["explanation"]) for a in t["critical_actions"]],
+            *[p(f"{f['observation']} ({f['points']:+}) | {f['source']}") for f in t["findings"]],
+        ]
     if not report["evidence"]:
         content.append(
             p("No warning evidence was recorded. Incomplete checks do not establish safety.")

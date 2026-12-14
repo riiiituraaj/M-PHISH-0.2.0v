@@ -1,0 +1,12 @@
+{
+  "firewall": {
+    "collector_ip": "172.31.90.10",
+    "blocked_ranges": 8,
+    "ok": true
+  },
+  "policy": {
+    "license": "Apache-2.0",
+    "compose_hardened": true,
+    "ok": true
+  }
+}

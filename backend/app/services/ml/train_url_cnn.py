@@ -854,9 +854,13 @@ def run(args) -> dict:
         raise ValueError("At least 80 unique hostnames and both classes are required")
     manifest["label_mapping"] = {"legitimate": args.legit_label, "phishing": args.phishing_label}
     manifest["truncated_hostnames"] = sum(len(h) > args.max_length for h in hosts)
-    (output / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    (output / "manifest.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8", newline="\n"
+    )
     (output / "training_config.json").write_text(
-        json.dumps(vars(args) | {"resolved_device": device}, indent=2)
+        json.dumps(vars(args) | {"resolved_device": device}, indent=2),
+        encoding="utf-8",
+        newline="\n",
     )
 
     # Subdomains of one registrable domain never straddle splits.
@@ -870,12 +874,18 @@ def run(args) -> dict:
             "kept_hostnames": kept,
         }
         print(f"Reused {kept} previous split assignments; split {len(hosts) - kept} new hostnames")
-        (output / "manifest.json").write_text(json.dumps(manifest, indent=2))
+        (output / "manifest.json").write_text(
+            json.dumps(manifest, indent=2), encoding="utf-8", newline="\n"
+        )
     else:
         splits = grouped_splits(y, groups, args.seed)
-    (output / "release_targets.json").write_text(json.dumps(RELEASE_TARGETS, indent=2))
+    (output / "release_targets.json").write_text(
+        json.dumps(RELEASE_TARGETS, indent=2), encoding="utf-8", newline="\n"
+    )
     (output / "splits.json").write_text(
-        json.dumps({k: [canonical_hash(hosts[i]) for i in v] for k, v in splits.items()})
+        json.dumps({k: [canonical_hash(hosts[i]) for i in v] for k, v in splits.items()}),
+        encoding="utf-8",
+        newline="\n",
     )
     X = model_features(hosts, args.arch, args.max_length)
     shortcuts = shortcut_audit(
@@ -949,7 +959,9 @@ def run(args) -> dict:
                 ],
                 indent=2,
                 allow_nan=False,
-            )
+            ),
+            encoding="utf-8",
+            newline="\n",
         )
 
     def ensemble_logits(features):
@@ -1112,13 +1124,17 @@ def run(args) -> dict:
             "trivial-feature baseline before trusting headline accuracy.",
         ],
     }
-    (output / "results.json").write_text(json.dumps(report, indent=2, allow_nan=False))
+    (output / "results.json").write_text(
+        json.dumps(report, indent=2, allow_nan=False), encoding="utf-8", newline="\n"
+    )
     (output / "checksums.txt").write_text(
         "\n".join(
             hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name
             for p in sorted(output.iterdir())
             if p.is_file() and p.name != "checksums.txt"
-        )
+        ),
+        encoding="utf-8",
+        newline="\n",
     )
 
     def pct(v):

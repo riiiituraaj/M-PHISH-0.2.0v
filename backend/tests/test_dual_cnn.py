@@ -166,3 +166,48 @@ def test_fails_closed_and_never_changes_a_decision(dual, tmp_path, monkeypatch):
     assert run["artifact_sha256"] == sha
     fallback = build_report(ORIGIN, remote=False)["url_cnn_prediction"]
     assert fallback["model_name"] == "url-char-cnn" and not fallback["is_phishing"]
+
+
+def test_cnn_lf_normalization_checksum_and_version_sync(tmp_path):
+    import hashlib
+    import tomllib
+    from pathlib import Path
+
+    from backend.app import APP_VERSION
+
+    root = Path(__file__).resolve().parents[2]
+    cnn_dir = root / "artifacts" / "cnn"
+    cnn_json = cnn_dir / "url_cnn.json"
+    sha_file = cnn_dir / "url_cnn.sha256"
+    manifest = json.loads((cnn_dir / "model-manifest-v1.json").read_text(encoding="utf-8"))
+    expected_sha = sha_file.read_text(encoding="ascii").strip().split()[0]
+    assert b"\r\n" not in cnn_json.read_bytes()
+    assert manifest["sha256"] == expected_sha
+    assert manifest["app_version"] == APP_VERSION
+    raw = url_cnn.verify_artifact_checksum(cnn_json, sha256_file=sha_file, require_lf=True)
+    assert len(raw) == manifest["resources"]["artifact_bytes"]
+    assert UrlCnnModel(str(cnn_json), expected_sha, allow_ungated=True).artifact is not None
+
+    crlf = tmp_path / "crlf.json"
+    crlf_bytes = b'{\r\n  "ok": true\r\n}\r\n'
+    crlf.write_bytes(crlf_bytes)
+    with pytest.raises(ValueError, match="CRLF"):
+        url_cnn.verify_artifact_checksum(
+            crlf, hashlib.sha256(crlf_bytes).hexdigest(), require_lf=True
+        )
+
+    pyproject = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    assert pyproject["project"]["version"] == APP_VERSION
+    for rel in (
+        "package.json",
+        "web/package.json",
+        "extension/package.json",
+        "extension/manifest.json",
+    ):
+        assert json.loads((root / rel).read_text(encoding="utf-8"))["version"] == APP_VERSION
+    assert (
+        json.loads((root / "docs" / "model-manifest-v1.json").read_text(encoding="utf-8"))[
+            "app_version"
+        ]
+        == APP_VERSION
+    )

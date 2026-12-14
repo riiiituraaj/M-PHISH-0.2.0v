@@ -1,10 +1,11 @@
 {
   "schema_version": "dual-model-manifest-v1",
+  "app_version": "0.4.0",
   "model_id": "m-phish-dual-cnn",
   "model_version": "phiusiil-dual-1-wide",
   "task": "Estimate the published phishing label of a hostname, optionally with passive HTML measurements.",
   "artifact": "url_cnn.json",
-  "sha256": "63368b16c66ad06bfba73b3f027495257dcd7eb992132a29c6021ca8457eebcf",
+  "sha256": "faa6b8c188efe1996f15243964e543b3b41c56bdaed7ef04973ecf55a265e6ee",
   "framework": "PyTorch CPU training, scikit-learn logistic calibration and optional lexical features, NumPy CPU inference",
   "versions": {
     "python": "3.12.6",
@@ -83,7 +84,7 @@
     "platform": "Windows-11-10.0.26300-SP0",
     "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
     "device": "CPU",
-    "artifact_bytes": 1575252,
+    "artifact_bytes": 1575193,
     "load_with_warmup_ms": 198.64429999142885,
     "process_rss_before_bytes": 34676736,
     "process_rss_after_bytes": 56651776,

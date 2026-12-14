@@ -3,6 +3,25 @@
   // <define:__SERVICE__>
   var define_SERVICE_default = { api: "http://localhost:8000", web: "http://localhost:3000", id: "" };
 
+  // ../web/lib/trust.ts
+  function readTrust(data, now = Date.now()) {
+    const t = data?.trust;
+    if (!t || t.contract_version !== "trust-1" || t.assessment_id !== data?.id || t.target !== data?.url || !Number.isFinite(Date.parse(t.expires_at)) || !Array.isArray(t.critical_actions) || !Array.isArray(t.principal_findings) || !t.modalities || !Array.isArray(t.findings) || t.score !== null && (!Number.isInteger(t.score) || t.score < 0 || t.score > 100) || t.state === "assessed" && t.score === null || t.score !== null && !["assessed", "stale"].includes(t.state)) return;
+    if (t.state === "stale" || t.state !== "pending" && t.state !== "unavailable" && Date.parse(t.expires_at) <= now)
+      return {
+        ...t,
+        state: "stale",
+        classification: "Stale Assessment",
+        recommendation: "Run a fresh investigation before relying on this result."
+      };
+    return t;
+  }
+  function tone(t) {
+    if (!t || t.state !== "assessed") return "neutral";
+    if (t.critical_actions.length || t.classification === "Critical Risk" || t.classification === "High Risk") return "danger";
+    return t.classification === "Caution Advised" ? "caution" : "positive";
+  }
+
   // src/policy.ts
   var defaults = {
     protectionEnabled: true,
@@ -66,6 +85,7 @@
   }
 
   // src/popup.ts
+  var expiryTimer;
   var root = document.getElementById("app");
   var query = new URLSearchParams(location.search);
   var tabId;
@@ -80,9 +100,16 @@
   var linked = false;
   function render(result) {
     const report = result.report;
+    const t = readTrust(report || result.quick);
+    clearTimeout(expiryTimer);
+    if (t && t.state !== "stale") expiryTimer = setTimeout(() => void init(), Math.max(20, Date.parse(t.expires_at) - Date.now() + 15));
+    const pending = result.availability === "pending";
+    const stale = result.availability === "stale" || t?.state === "stale";
+    const points = t?.state === "assessed" && !pending ? t.score : null;
+    const timestamp = t?.observed_at || Number(result.checked_at || 0);
     const reasons = report?.evidence || result.evidence || [];
     const cloud = prefs.cloudConsent && prefs.protectionMode !== "local";
-    const state = !prefs.protectionEnabled ? "Protection paused" : cloud ? "Cloud checks enabled" : "Local protection is on";
+    const state = !prefs.protectionEnabled ? "Protection paused" : cloud ? result.availability === "unavailable" ? "Service unavailable \xB7 Local only" : linked ? "Connected \xB7 " + (t?.scope === "deep" ? "Deep investigation" : "Quick check") : "Reconnect in Settings" : linked ? "Connected \xB7 Local only" : "Local only \xB7 Offline";
     const warning = ["HIGH", "MEDIUM", "CRITICAL"].includes(
       String(report?.classification || result.quick?.tier)
     );
@@ -90,11 +117,23 @@
     const canCheck = prefs.protectionEnabled && tabId !== void 0 && !excluded(address, prefs);
     root.innerHTML = `<main class="popup">${header}<p class="state">${state}</p>
     <small>Current website</small><strong class="host">${escapeHtml(address || "No supported website")}</strong>
-    <h1>${title}</h1><p role="status">${escapeHtml(!prefs.protectionEnabled ? "Resume protection to check this page." : result.message)}</p>
+    ${!stale && t?.critical_actions.map((a) => '<p role="alert">' + escapeHtml(a.explanation) + " " + escapeHtml(a.guidance) + "</p>").join("") || ""}
+    <div class="score ${tone(t)}">
+      <div class="gauge"><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="47"/><circle cx="55" cy="55" r="47" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - (points ?? 0)}"/></svg>
+      <strong>${points ?? "\u2014"}</strong><small>/ 100</small></div>
+      <div><small>M-PHISH Trust Score</small>
+      <h1>${escapeHtml(stale ? "Stale Assessment" : pending ? "Assessment Pending" : t?.classification || title)}</h1>
+      <small>${escapeHtml(t?.confidence || "Limited")} confidence<br/>${t ? escapeHtml(t.coverage) + "% coverage" : canCheck && !pending && !stale ? "Address checks only" : "Coverage unavailable"}</small></div>
+    </div>
+    ${timestamp ? "<small>Checked " + escapeHtml(new Date(timestamp).toLocaleString()) + "</small>" : ""}
+    <p role="status">${escapeHtml(!prefs.protectionEnabled ? "Resume protection to check this page." : pending ? result.message : t?.recommendation || result.message)}</p>
+    ${!stale && t?.principal_findings.length ? "<ul>" + t.principal_findings.map((v) => "<li>" + escapeHtml(v) + "</li>").join("") + "</ul>" : ""}
+    ${t ? "<details><summary>Evidence and coverage</summary><p>" + escapeHtml(t.rationale) + "</p>" + Object.values(t.modalities).map((m) => '<div class="modality"><strong>' + escapeHtml(m.label) + "</strong> " + escapeHtml(stale && m.state === "available" ? "stale" : m.state.replace(/_/g, " ")) + "</div>").join("") + "</details>" : ""}
+
     ${canCheck ? `<button id="check" ${result.availability === "pending" ? "disabled" : ""}>Check this website</button>
     ${cloud ? `<button class="quiet" id="deep" ${result.availability === "pending" ? "disabled" : ""}>Request investigation</button>` : ""}` : ""}
     ${report?.id && endpoints(prefs).web ? '<button id="report" class="quiet">View full report</button>' : ""}
-    ${prefs.explanationLevel !== "simple" && canCheck ? `<details><summary>What was checked</summary>
+    ${!t && prefs.explanationLevel !== "simple" && canCheck ? `<details><summary>What was checked</summary>
     ${reasons.slice(0, 6).map(
       (e) => `<p><strong>${escapeHtml(e.title)}</strong> ${escapeHtml(e.description)}${prefs.explanationLevel === "technical" ? " \xB7 " + escapeHtml(e.id) : ""}</p>`
     ).join("")}
@@ -125,7 +164,7 @@
       availability: "unavailable",
       message: "Could not finish this check."
     }));
-    if (run === seq) render(result);
+    if (run === seq) await init();
   }
   async function review() {
     if (tabId === void 0 || !doc) return false;
@@ -176,7 +215,7 @@
     if (run === seq) render(result);
   }
   chrome.storage.onChanged.addListener((_changes, area) => {
-    if (area === "local" || area === "session" && _changes.auth) void init();
+    if (area === "local" || area === "session" && (_changes.auth || !query.has("review") && _changes["report:" + tabId])) void init();
   });
   void init();
 })();

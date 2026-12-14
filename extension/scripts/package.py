@@ -33,7 +33,7 @@ inputs = {
     ).read_bytes()
     for name in sorted(files)
 }
-expected_permissions = {"tabs", "storage", "webNavigation"}
+expected_permissions = {"tabs", "storage", "webNavigation", "alarms"}
 hosts = []
 if mode == "production":
     expected_permissions.update({"identity", "notifications"})
@@ -76,7 +76,9 @@ with zipfile.ZipFile(archive) as bundle:
     ):
         raise SystemExit("Runtime ZIP mismatch")
 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-(output / (archive.name + ".sha256")).write_text(f"{digest}  {archive.name}\n")
+(output / (archive.name + ".sha256")).write_text(
+    f"{digest}  {archive.name}\n", encoding="ascii", newline="\n"
+)
 (output / f"manifest-{mode}.json").write_text(
     json.dumps(
         {
@@ -89,6 +91,8 @@ digest = hashlib.sha256(archive.read_bytes()).hexdigest()
             "store_approval": False,
         },
         indent=2,
-    )
+    ),
+    encoding="utf8",
+    newline="\n",
 )
 print(f"Verified {archive.name} SHA256 {digest}")

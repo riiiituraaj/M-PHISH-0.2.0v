@@ -1,4 +1,5 @@
-export const VERSION = "local-v3";
+import {privateAddressHints} from "../../web/lib/trust";
+export const VERSION = "local-v4";
 export const defaults = {
   protectionEnabled: true,
   protectionMode: "local",
@@ -71,7 +72,7 @@ export function localCheck(value: string): Result {
   if (!url)
     return { availability: "unavailable", message: "Unsupported page." };
   const parsed = new URL(url);
-  const reasons: string[] = [];
+  const reasons: string[] = privateAddressHints(value);
   if (parsed.protocol === "http:")
     reasons.push("This page uses unencrypted HTTP transport.");
   if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(parsed.hostname))

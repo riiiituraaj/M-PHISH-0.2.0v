@@ -9,6 +9,7 @@ import {
   Report,
   Settings,
 } from "../../../lib/api";
+import {TrustPanel} from "../../../components/trust";
 import { ReportWorkspace } from "../../../components/report";
 import {
   pendingInvestigation,
@@ -155,6 +156,7 @@ export default function InvestigationPage() {
                 Delete
               </button>
             </div>
+            {report.status!=="COMPLETED" && report.trust && <TrustPanel data={report}/>}
             {pending ? (
               <section className="surface progress" aria-live="polite">
                 <span className="pulse" aria-hidden="true" />

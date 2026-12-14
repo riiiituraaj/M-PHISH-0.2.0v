@@ -46,6 +46,7 @@
   "threshold": 0.8774765916733338,
   "tldextract_version": "5.4.0",
   "schema": "model-manifest-1",
+  "app_version": "0.4.0",
   "id": "url-char-cnn",
   "artifact": {
     "workspace_path": ".test-tmp/aegis-v3/url_cnn.json",

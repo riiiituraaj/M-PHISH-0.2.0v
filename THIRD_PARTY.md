@@ -1,6 +1,6 @@
 # Licensing and dependencies
 
-The supplied snapshot contains no top-level project license grant. No distribution authorization is inferred. Establish code, icon, sample, brand and publication rights before sharing a build. Confirm every notice and source obligation with the operator.
+M-PHISH X source code is licensed under the [Apache License 2.0](LICENSE). Establish icon, brand, hosted service, and dataset compliance obligations before deploying or distributing builds. Confirm third-party notice obligations with the operator.
 
 The dashboard uses Next.js, React and Lucide. The Python service uses FastAPI, Starlette, Pydantic, SQLAlchemy, Alembic, RQ, Redis client, tldextract and ReportLab among others. The extension uses TypeScript, Chrome type declarations and esbuild for development. Tests use Playwright and Chromium. Offline research includes NumPy, scikit-learn and XGBoost.
 

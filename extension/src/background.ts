@@ -45,34 +45,45 @@ const unavailable = (
   requires_intervention: false,
 });
 const reportKey = (tabId: number) => `report:${tabId}`;
-async function badge(tabId: number, result: Result) {
-  const s = await settings();
-  if (!s.protectionEnabled) return;
-  const risk = String(
-    (
-      result.report?.digital_trust_profile as
-        | Record<string, unknown>
-        | undefined
-    )?.trust_state ||
-      result.quick?.tier ||
-      "UNKNOWN",
-  );
-  await chrome.action.setBadgeText({
-    tabId,
-    text:
-      result.availability === "unavailable"
-        ? "?"
-        : ["HIGH", "HIGH_RISK", "STOP"].includes(risk)
-          ? "!"
-          : s.showLowRisk
-            ? "…"
-            : "",
-  });
-  await chrome.action.setBadgeBackgroundColor({
-    tabId,
-    color: ["HIGH", "HIGH_RISK", "STOP"].includes(risk) ? "#b91c1c" : "#8a5c12",
-  });
+import {readTrust,tone} from "../../web/lib/trust";
+const checks=new Map<number,number>();
+let sequence=0;
+const deepChecks=new Set<number>();
+const badgeColors={danger:"#ad2638",positive:"#176751",caution:"#855712",neutral:"#46547a"};
+async function badge(tabId:number,result:Result){
+ const t=readTrust(result.report||result.quick);
+ const critical=result.requires_intervention || (t?.state!=="stale" && !!t?.critical_actions.length);
+ const text=critical?"!":result.availability==="pending"?"…":
+   result.availability==="stale"||t?.state==="stale"?"↻":
+   t?.state==="assessed"?String(t.score):result.availability==="excluded"?"":"?";
+ await Promise.all([
+   chrome.action.setBadgeText({tabId,text}),
+   chrome.action.setBadgeBackgroundColor({tabId,color:badgeColors[critical?"danger":tone(t)]})
+ ]);
 }
+async function savedStatus(tabId:number){
+ const tab=await chrome.tabs.get(tabId);
+ const key=reportKey(tabId);
+ const stored=(await chrome.storage.session.get(key))[key];
+ const pref=await settings();
+ if(!pref.protectionEnabled)return {availability:"paused",message:"Protection paused."};
+ if(tab.url && stored?.origin===originOnly(tab.url) && stored.documentId && stored.version===VERSION &&
+    (!stored.cloud || (pref.cloudConsent && pref.protectionMode!=="local")) &&
+    await validTab(tabId,tab.url,stored.documentId)){
+   if(stored.expires>Date.now())return stored.value as Result;
+   return {availability:"stale",message:"Stale Assessment. Run a fresh check."};
+ }
+ return {availability:"unknown",message:"No current assessment. Run a check to begin."};
+}
+chrome.alarms?.onAlarm.addListener(async alarm=>{
+ if(!alarm.name.startsWith("report:"))return;
+ const id=Number(alarm.name.slice(7));
+ const key=reportKey(id);
+ const saved=(await chrome.storage.session.get(key))[key];
+ if(!saved)return;
+ const status=await savedStatus(id).catch(()=>undefined);
+ if(status && status.availability!=="paused")await badge(id,status).catch(()=>{});
+});
 async function api(
   path: string,
   body?: unknown,
@@ -149,7 +160,16 @@ async function validTab(
     return false;
   }
 }
-async function inspect(
+async function inspect(tabId:number, exactUrl:string, deep=false, observations?:unknown,documentId?:string):Promise<Result>{
+ if(!deep && observations && deepChecks.has(tabId))return savedStatus(tabId);
+ const run=++sequence;
+ checks.set(tabId,run);
+ if(deep)deepChecks.add(tabId);
+ try{return await runCheck(run,tabId,exactUrl,deep,observations,documentId);}
+ finally{if(checks.get(tabId)===run)deepChecks.delete(tabId);}
+}
+async function runCheck(
+  run:number,
   tabId: number,
   exactUrl: string,
   deep = false,
@@ -166,16 +186,32 @@ async function inspect(
       availability: "excluded",
       message: "This page is unsupported or temporarily excluded.",
     };
-  let result = localCheck(url);
+  const current=async()=>start===generation && checks.get(tabId)===run && !!documentId &&
+    await validTab(tabId,exactUrl,documentId) && checks.get(tabId)===run && start===generation;
+  const save=async(value:Result)=>{
+    if(!await current())return false;
+    const trust=readTrust(value.report||value.quick);
+    const expires=trust?Date.parse(trust.expires_at):Date.now()+60000;
+    const key=reportKey(tabId);
+    value.checked_at=Date.now();
+    await chrome.storage.session.set({[key]:{value,origin:url,documentId,expires,version:VERSION,cloud:!!trust}});
+    if(!await current())return false;
+    await badge(tabId,value);
+    if(expires>Date.now())void chrome.alarms?.create(key,{when:expires});
+    return true;
+  };
+  let result = localCheck(exactUrl);
   if (s.protectionMode !== "local" && s.cloudConsent) {
     if (start !== generation || !(await validTab(tabId, exactUrl, documentId)))
       return unavailable("Page changed.");
     try {
+      await save({availability:"pending",message:"Checking the address…"});
       const obs = cleanObservations(observations);
       const quick = await api("/api/v1/quick-check", {
         url,
         context: obs ? { observations: obs } : {},
       });
+      if(!readTrust(quick) || quick.url!==url)throw Error("No matching quick assessment.");
       result = {
         availability: "partial",
         message:
@@ -188,6 +224,8 @@ async function inspect(
       )
         throw Error("Page changed.");
       if (deep || (s.protectionMode === "deep" && quick.deep_required)) {
+        deepChecks.add(tabId);
+        await save({...result,availability:"pending",message:"Quick check complete. Investigating the public website…"});
         const job = await api("/api/v1/investigations", {
           url,
           context: obs ? { observations: obs } : {},
@@ -203,6 +241,7 @@ async function inspect(
             `/api/v1/investigations/${encodeURIComponent(String(job.id))}`,
           );
           if (report.status === "COMPLETED") {
+            if(report.id!==job.id || report.url!==url || !readTrust(report)) throw Error("No matching report.");
             result = {
               availability: "partial",
               message: String(
@@ -225,7 +264,7 @@ async function inspect(
           );
       }
     } catch (error) {
-      const local = localCheck(url);
+      const local = localCheck(exactUrl);
       result = {
         ...unavailable(),
         message:
@@ -240,17 +279,7 @@ async function inspect(
       };
     }
   }
-  if (start === generation && (await validTab(tabId, exactUrl, documentId))) {
-    await chrome.storage.session.set({
-      [reportKey(tabId)]: {
-        value: result,
-        origin: url,
-        documentId,
-        expires: Date.now() + 60000,
-        version: VERSION,
-      },
-    });
-    await badge(tabId, result);
+  if (await save(result)) {
     await chrome.tabs
       .sendMessage(
         tabId,
@@ -301,10 +330,11 @@ async function handle(
   if (message.type === "approval-document")
     return { approval: isApprovalDocument(sender) };
   if (trustedPage(sender)) {
-    if (message.type === "connect") return connect();
+    if (message.type === "connect") {await invalidate();return connect();}
     if (__DEV__ && message.type === "pair" && (await settings()).manual) {
       if (typeof message.code !== "string" || message.code.length > 256)
         return unavailable("Invalid pairing code.");
+      await invalidate();
       const data = await api(
         "/api/v1/auth/pair/exchange",
         { code: message.code, extension_id: chrome.runtime.id },
@@ -351,25 +381,7 @@ async function handle(
       );
     }
     if (message.type === "status" && Number.isInteger(message.tabId)) {
-      const tab = await chrome.tabs.get(Number(message.tabId));
-      const saved = (
-        await chrome.storage.session.get(reportKey(Number(message.tabId)))
-      )[reportKey(Number(message.tabId))];
-      if (!(await settings()).protectionEnabled)
-        return { availability: "paused", message: "Protection paused." };
-      if (
-        tab.url &&
-        saved?.origin === originOnly(tab.url) &&
-        saved.documentId &&
-        saved.expires > Date.now() &&
-        saved.version === VERSION &&
-        (await validTab(Number(message.tabId), tab.url, saved.documentId))
-      )
-        return saved.value;
-      return {
-        availability: "unknown",
-        message: "No current assessment. Run a check to begin.",
-      };
+      return savedStatus(Number(message.tabId));
     }
     return unavailable("Unsupported extension command.");
   }
@@ -414,6 +426,11 @@ async function handle(
     !actions.has(String(message.action_type))
   )
     return unavailable("Unsupported interaction.");
+  if(["form_submit","download_attempt"].includes(String(message.action_type))){
+    const tabId=sender.tab.id;
+    await badge(tabId,{availability:"partial",message:"Review this action.",requires_intervention:true});
+    void chrome.alarms?.create(reportKey(tabId),{when:Date.now()+60000});
+  }
   if (s.protectionMode === "local" || !s.cloudConsent) {
     const details = cleanAction(message.action_details);
     const target = details.form_action || details.destination;
@@ -471,6 +488,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
 });
 async function invalidate(auth = false) {
   generation++;
+  checks.clear();deepChecks.clear();
   for (const controller of pending) controller.abort();
   pending.clear();
   const all = await chrome.storage.session.get(null);
@@ -502,6 +520,7 @@ async function navigation(details: {
   documentId?: string;
 }) {
   if (details.frameId !== 0) return;
+  checks.delete(details.tabId);deepChecks.delete(details.tabId);
   await chrome.storage.session.remove(reportKey(details.tabId));
   chrome.tabs
     .sendMessage(details.tabId, { type: "navigation" }, { frameId: 0 })
@@ -520,6 +539,8 @@ chrome.webNavigation.onCommitted.addListener(navigation);
 chrome.webNavigation.onHistoryStateUpdated.addListener(navigation);
 chrome.webNavigation.onReferenceFragmentUpdated.addListener(navigation);
 chrome.tabs.onRemoved.addListener((tabId) => {
+  checks.delete(tabId);deepChecks.delete(tabId);
+  void chrome.alarms?.clear(reportKey(tabId));
   void chrome.storage.session.remove(reportKey(tabId));
 });
 chrome.runtime.onStartup.addListener(async () => {

@@ -39,6 +39,16 @@ def inspect_visual(html, consent=False, sensitive=False):
         }
 
 
+def perceptual_hash(png):
+    from PIL import Image
+
+    with Image.open(io.BytesIO(png)) as im:
+        if im.size != (1280, 720):
+            raise ValueError("Unexpected viewport")
+        pixels = list(im.convert("L").resize((9, 8)).tobytes())
+    return f"{sum(int(pixels[i] > pixels[i + 1]) << j for j, i in enumerate(k for k in range(72) if k % 9 < 8)):016x}"
+
+
 def render(html):
     from playwright.sync_api import sync_playwright
 
@@ -60,6 +70,7 @@ def render(html):
                 raise ValueError("Capture too large")
             result = {
                 "availability": "available",
+                "layout_dhash": perceptual_hash(screenshot),
                 "capture_sha256": hashlib.sha256(screenshot).hexdigest(),
                 "width": 1280,
                 "height": 720,

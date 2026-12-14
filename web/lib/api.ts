@@ -70,6 +70,8 @@ export type Graph = {
   )[];
 };
 export type Report = {
+  trust?: import("./trust").Trust;
+  threat_intelligence?:Record<string,unknown>;
   id: string;
   url: string;
   hostname: string;

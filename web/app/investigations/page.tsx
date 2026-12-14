@@ -2,7 +2,21 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useInvestigations } from "../../lib/useInvestigations";
-import { RiskBadge } from "../../components/risk";
+import {readTrust,changes} from "../../lib/trust";
+import type {Report} from "../../lib/api";
+function HistoryScore({report,rows}:{report:Report;rows:Report[]}){
+  const t=readTrust(report);
+  if(!t)return <span>Legacy report · {report.classification}</span>;
+  const previous=rows.map(r=>readTrust(r)).filter(r=>changes(t,r)).sort((a,b)=>Date.parse(b!.observed_at)-Date.parse(a!.observed_at))[0];
+  const diff=changes(t,previous);
+  return <div>
+    <strong>{t.score===null?t.classification:t.score+"/100 · "+t.classification}</strong>
+    <p className="date">{t.methodology} · {t.coverage}% coverage</p>
+    {diff && <p>Change from {formatDate(previous?.observed_at)} on this page · {diff.delta>0?"+":""}{diff.delta} pts
+     {diff.added.length?" · Added "+diff.added.join(", "):""}
+     {diff.removed.length?" · No longer observed "+diff.removed.join(", "):""}</p>}
+  </div>
+}
 import { ErrorNotice, RequireSession, useSession } from "../../components/auth";
 import { formatDate } from "../../components/report";
 export default function Investigations() {
@@ -52,7 +66,7 @@ export default function Investigations() {
           </label>
           <button className="secondary-action">Search</button>
           <label>
-            Risk
+            Legacy risk
             <select
               value={filter}
               onChange={(e) => {
@@ -104,9 +118,7 @@ export default function Investigations() {
                 </div>
                 <div className="row-summary">
                   <span>{report.evidence?.length ?? 0} evidence items</span>
-                  <RiskBadge
-                    classification={report.classification || "UNKNOWN"}
-                  />
+                  <HistoryScore report={report} rows={reports}/>
                 </div>
               </Link>
             ))

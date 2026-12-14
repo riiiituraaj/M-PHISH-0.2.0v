@@ -15,6 +15,8 @@ class DownloadSafetyAssessment:
     explanation: str
     availability: str = "available"
     content_scanned: bool = False
+    misleading_name: bool = False
+    mime_conflict: bool = False
 
 
 RISKY_EXTENSIONS = {
@@ -70,19 +72,26 @@ def analyze_download(
             if tag == "a":
                 value = dict(attrs).get("href")
                 if value and len(self.links) < 200:
-                    self.links.append(value)
+                    self.links.append((value, str(dict(attrs).get("type") or "").lower()))
 
     parser = Links()
     parser.feed((html_sample or "")[:250000])
-    for cand_url in parser.links + page_data.get("download_urls", [])[:100]:
-        if download_url or not isinstance(cand_url, str):
+    mime = ""
+    for cand_url, declared in parser.links + [
+        (v, "") for v in page_data.get("download_urls", [])[:100]
+    ]:
+        if file_ext in RISKY_EXTENSIONS or not isinstance(cand_url, str):
             continue
-        candidate_path = urlparse(cand_url).path.lower()
+        try:
+            candidate_path = urlparse(cand_url).path.lower()
+        except ValueError:
+            continue
         ext = next(
             (ext for ext in RISKY_EXTENSIONS | ARCHIVE_EXTENSIONS if candidate_path.endswith(ext)),
             None,
         )
         if ext:
+            mime = declared
             download_url, file_name, file_ext = (
                 cand_url,
                 candidate_path.split("/")[-1][:100],
@@ -103,6 +112,9 @@ def analyze_download(
         )
 
     is_risky = file_ext in RISKY_EXTENSIONS
+    misleading = is_risky and file_name.removesuffix(file_ext).endswith(
+        (".pdf", ".jpg", ".doc", ".png", ".txt", ".docx")
+    )
     file_name = "redacted-file" + str(file_ext)
 
     if is_risky and overall_trust is not None and overall_trust < 60:
@@ -131,6 +143,8 @@ def analyze_download(
 
     return DownloadSafetyAssessment(
         has_download=True,
+        misleading_name=misleading,
+        mime_conflict=is_risky and mime.startswith(("application/pdf", "image/", "text/plain")),
         file_name=file_name,
         file_extension=file_ext,
         is_executable_or_script=is_risky,
