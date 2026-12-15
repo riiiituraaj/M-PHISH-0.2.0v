@@ -4,8 +4,10 @@ No browser execution, cookies, form submission or automatic binary downloads.
 Production requires the deployment network policy as a second boundary.
 """
 
+import errno
 import http.client
 import json
+import os
 import socket
 import ssl
 import subprocess
@@ -17,12 +19,42 @@ from urllib.parse import urljoin
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
+from .core.egress import verify_live_egress
 from .core.network import TargetRejected, parse_target, redact_url, resolve_public
 from .core.process import bounded_run
-from .services.webpage.analyzer import parse_html, unavailable
+from .services.webpage.analyzer import acquisition, parse_html, unavailable
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 slots = threading.BoundedSemaphore(2)
+
+
+class HTTPAcquisitionFailure(Exception):
+    pass
+
+
+def classify_failure(error):
+    if isinstance(error, TargetRejected):
+        return "target_rejected", "destination_validation"
+    if isinstance(error, socket.gaierror):
+        if error.errno in {socket.EAI_NONAME, getattr(socket, "EAI_NODATA", socket.EAI_NONAME)}:
+            return "dns_negative", "dns_resolution"
+        return "dns_resolver_unavailable", "dns_resolution"
+    if isinstance(error, ssl.SSLError):
+        return "tls_failure", "tls_handshake"
+    if isinstance(error, (TimeoutError, socket.timeout)):
+        return "connection_timeout", "network_acquisition"
+    if isinstance(error, OSError) and error.errno in {
+        errno.EACCES,
+        errno.EPERM,
+        errno.EHOSTUNREACH,
+        errno.ENETUNREACH,
+    }:
+        return "network_access_restricted", "network_acquisition"
+    if isinstance(error, (HTTPAcquisitionFailure, http.client.HTTPException)):
+        return "http_acquisition_failure", "http_response"
+    if isinstance(error, ValueError):
+        return "parsing_failure", "response_validation"
+    return "collector_service_unavailable", "collection"
 
 
 class Target(BaseModel):
@@ -75,6 +107,8 @@ def fetch(url, deadline):
                 response.getheader("Location"),
                 {"tls": tls, "addresses": addresses},
             )
+        if not 200 <= response.status < 300:
+            raise HTTPAcquisitionFailure(f"HTTP status {response.status}.")
         if response.getheader("Content-Encoding", "identity") not in ("identity", ""):
             raise ValueError("Compressed responses are unsupported.")
         if "text/html" not in response.getheader("Content-Type", "").lower():
@@ -105,10 +139,47 @@ def fetch(url, deadline):
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {
+        "status": "ok",
+        "operating_mode": os.getenv("COLLECTION_MODE", "offline").lower(),
+    }
+
+
+def live_egress_status():
+    expected_dns = [
+        value.strip()
+        for value in os.getenv("COLLECTOR_DNS_SERVERS", "").split(",")
+        if value.strip()
+    ]
+    return verify_live_egress(
+        "collector",
+        attestation_path=os.getenv("COLLECTOR_EGRESS_ATTESTATION"),
+        expected_ip=os.getenv("COLLECTOR_EGRESS_IP"),
+        dns_servers=expected_dns,
+    )
+
+
+def live_egress_verified():
+    return live_egress_status()
 
 
 def collect(payload: Target):
+    mode = os.getenv("COLLECTION_MODE", "offline").lower()
+    if mode == "offline":
+        return unavailable("offline_mode", stage="mode")
+    if mode != "live":
+        return unavailable(
+            "network_access_restricted",
+            stage="mode",
+            detail="unsupported_collection_mode",
+        )
+    verified, reason = live_egress_verified()
+    if not verified:
+        return unavailable(
+            "network_access_restricted",
+            stage="egress_policy",
+            detail=reason,
+        )
     target, chain, deadline = payload.url, [], time.monotonic() + 15
     try:
         for _ in range(6):
@@ -127,6 +198,9 @@ def collect(payload: Target):
                     final_url=redact_url(target),
                     redirect_chain=chain,
                     redirect_count=len(chain),
+                    acquisition=acquisition(
+                        "successful_evidence_acquisition", "html_parsing"
+                    ),
                     domain_analysis={
                         "availability": "available",
                         "hostname": parse_target(target)[1],
@@ -146,15 +220,33 @@ def collect(payload: Target):
             target = urljoin(target, location)
             parse_target(target)
             chain.append(redact_url(target))
-        return unavailable("redirect_limit")
-    except (ValueError, OSError, TimeoutError, http.client.HTTPException) as error:
-        return unavailable(type(error).__name__)
+        return unavailable(
+            "redirect_limit",
+            status="partial_evidence",
+            stage="redirect_validation",
+        )
+    except (
+        TargetRejected,
+        socket.gaierror,
+        ssl.SSLError,
+        TimeoutError,
+        OSError,
+        HTTPAcquisitionFailure,
+        http.client.HTTPException,
+        ValueError,
+    ) as error:
+        status, stage = classify_failure(error)
+        return unavailable(status, stage=stage)
 
 
 @app.post("/inspect")
 def inspect(payload: Target):
     if not slots.acquire(blocking=False):
-        return unavailable("collector_capacity")
+        return unavailable(
+            "collector_capacity",
+            status="partial_evidence",
+            stage="capacity",
+        )
     try:
         # DNS and slow/trickling HTTP servers are bounded by process termination.
         result = bounded_run(
@@ -163,10 +255,17 @@ def inspect(payload: Target):
             timeout=24,
         )
         if len(result) > 2_000_000:
-            return unavailable("collector_output_limit")
-        return json.loads(result)
-    except (OSError, subprocess.SubprocessError, ValueError):
-        return unavailable("collector_timeout_or_failure")
+            return unavailable("collector_output_limit", status="parsing_failure")
+        parsed = json.loads(result)
+        if not isinstance(parsed, dict):
+            return unavailable("invalid_collector_response", status="parsing_failure")
+        return parsed
+    except subprocess.TimeoutExpired:
+        return unavailable("connection_timeout", stage="collector_process")
+    except (OSError, subprocess.SubprocessError):
+        return unavailable("collector_service_unavailable", stage="collector_process")
+    except ValueError:
+        return unavailable("invalid_collector_response", status="parsing_failure")
     finally:
         slots.release()
 

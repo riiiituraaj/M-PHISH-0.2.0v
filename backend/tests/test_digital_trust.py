@@ -99,3 +99,19 @@ def test_demo_is_isolated(signed):
     assert report.status_code == 200, report.text
     assert report.json()["data"]["demo"] is True
     assert signed.get("/api/v1/investigations").json()["data"] == []
+
+
+def test_all_demo_scenarios_return_authoritative_trust_contract(signed):
+    scenarios = signed.get("/api/v1/demo/scenarios")
+    assert scenarios.status_code == 200
+    ids = [row["id"] for row in scenarios.json()["data"]]
+    assert ids
+    for scenario_id in ids:
+        response = signed.post(f"/api/v1/demo/scenarios/{scenario_id}")
+        assert response.status_code == 200, response.text
+        report = response.json()["data"]
+        assert report["demo"] is True
+        assert report["trust"]["assessment_id"] == report["id"]
+        assert report["trust"]["contract_version"] == "trust-1"
+        assert report["trust"]["target"] == report["url"]
+        assert report["trust"]["score"] is None or 0 <= report["trust"]["score"] <= 100

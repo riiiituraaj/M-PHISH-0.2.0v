@@ -21,15 +21,22 @@ from . import APP_VERSION
 from .contracts import (
     DynamicTrustRequest,
     ExchangeRequest,
+    FileMetadataRequest,
     InvestigationRequest,
     LoginCredentials,
     PairRequest,
     RegistrationCredentials,
+    TextAssessmentRequest,
     UserSettings,
 )
 from .core import security as auth
 from .core import storage as db
-from .services.trust.fusion import current, unavailable
+from .services.trust.fusion import (
+    current,
+    file_metadata_assessment,
+    text_assessment,
+    unavailable,
+)
 
 logger = logging.getLogger("m_phish.api")
 PUBLIC = {
@@ -344,6 +351,78 @@ def install(app, build_report, quick_check):
                 payload.context.observations.fields
             )
         return response_data(request, data)
+
+    @app.post("/api/v1/assess/domain")
+    def assess_domain(payload: InvestigationRequest, request: Request):
+        data = quick_check(payload.url)
+        data.update(
+            contract_version="2.0",
+            protection_status="partial",
+            limitations=[
+                "Domain-only checks do not establish ownership or inspect live page behavior.",
+            ],
+        )
+        return envelope(request, data)
+
+    @app.post("/api/v1/assess/text")
+    def assess_text(payload: TextAssessmentRequest, request: Request):
+        stamp = datetime.now(UTC)
+        iid = str(uuid4())
+        trust = text_assessment(payload.input_type, payload.text, iid, stamp)
+        target = trust["target"]
+        report = {
+            "id": iid,
+            "contract_version": "2.0",
+            "url": target,
+            "hostname": None,
+            "status": "COMPLETED",
+            "classification": "UNKNOWN",
+            "confidence": None,
+            "summary": trust["classification"],
+            "recommendation": trust["recommendation"],
+            "evidence": [],
+            "events": [],
+            "demo": False,
+            "trust": trust,
+            "limitations": [
+                "Unstructured text has not been collected or retained.",
+                "Local language rules do not establish sender identity or intent.",
+            ],
+        }
+        return envelope(request, report)
+
+    @app.post("/api/v1/assess/file")
+    def assess_file(payload: FileMetadataRequest, request: Request):
+        stamp = datetime.now(UTC)
+        iid = str(uuid4())
+        trust = file_metadata_assessment(
+            payload.file_name,
+            payload.mime_type,
+            payload.size_bytes,
+            payload.sha256,
+            iid,
+            stamp,
+        )
+        report = {
+            "id": iid,
+            "contract_version": "2.0",
+            "url": trust["target"],
+            "hostname": None,
+            "status": "COMPLETED",
+            "classification": "UNKNOWN",
+            "confidence": None,
+            "summary": trust["classification"],
+            "recommendation": trust["recommendation"],
+            "evidence": [],
+            "events": [],
+            "demo": False,
+            "trust": trust,
+            "limitations": [
+                "Only file name, MIME type, size and an optional supplied digest were reviewed.",
+                "No file bytes were requested or retained.",
+            ],
+        }
+        return envelope(request, report)
 
     def check_capacity(conn, request):
         if conn.dialect.name == "postgresql":

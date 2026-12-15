@@ -1,0 +1,11 @@
+[Unit]
+Description=Renew M-PHISH live collection egress attestation
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+AccuracySec=15s
+Unit=mphish-egress-attestation.service
+
+[Install]
+WantedBy=timers.target

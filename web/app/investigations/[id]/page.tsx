@@ -10,7 +10,10 @@ import {
   Settings,
 } from "../../../lib/api";
 import {TrustPanel} from "../../../components/trust";
-import { ReportWorkspace } from "../../../components/report";
+import {
+  investigationStatus,
+  ReportWorkspace,
+} from "../../../components/report";
 import {
   pendingInvestigation,
   retryable,
@@ -43,7 +46,7 @@ export default function InvestigationPage() {
       preferences?.notifications_enabled
     )
       setNotice(
-        "Your investigation has completed. Review its evidence and limitations below.",
+        "Your investigation has been processed. Review its evidence and limitations below.",
       );
     previousStatus.current = report?.status || "";
   }, [report, preferences]);
@@ -114,9 +117,7 @@ export default function InvestigationPage() {
           <>
             <div className="button-row">
               <span role="status">
-                {report.status === "COMPLETED"
-                  ? "Check complete"
-                  : report.status || "Waiting for a result"}
+                {investigationStatus(report)}
               </span>
               {pending && (
                 <button

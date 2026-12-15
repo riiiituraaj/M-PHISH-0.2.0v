@@ -26,13 +26,13 @@ python -m pip install -r backend/requirements-dev.lock
 python scripts/smoke.py --local --web http://localhost:18301 --api http://localhost:18080
 ```
 
-Wait for readiness before the smoke run. The local smoke creates and deletes a disposable account. It loads the home page, checks readiness, verifies origin minimization, queues a reserved-domain investigation, checks the evidence and removes the result. It expects limited coverage. The local Compose file omits live collection. Stop with `docker compose -p aegis040 --env-file deploy/local.env stop`. Preserve volumes.
+Wait for readiness before the smoke run. The local smoke creates and deletes a disposable account. It loads the home page, checks readiness, verifies origin minimization, queues a reserved-domain investigation, checks the evidence and removes the result. It expects limited coverage. The local Compose collector is restricted to an internal Docker network with no default route, so it cannot fetch public pages; its health check does not prove outbound isolation. Verify the running collector with `python scripts/hardening_check.py --collector-container <container-name>`. This verifies only local routing; it does not verify the production host firewall or controlled public egress. Stop with `docker compose -p aegis040 --env-file deploy/local.env stop`. Preserve volumes.
 
 For a connected development extension, use `npm --prefix extension ci` and `LOCAL_WEB_PORT=18301 LOCAL_API_PORT=18080 npm --prefix extension run build`. Load the extension directory in a dedicated Chromium profile. Supply its unpacked ID as EXTENSION_IDS in deploy/local.env, then run the same Compose up command. The separate local ZIP has no account service. [Extension instructions](EXTENSION_RELEASE.md).
 
 ## Staging and production
 
-Use separate Linux hosts, accounts, networks, image digests, extension identities and databases for each stage. Provide DNS for two same-site HTTPS origins such as sibling hosts. The dashboard session uses Strict cookies. Provision private PostgreSQL and Redis with access controls, TLS and trusted CAs. Provide working client trust inside the containers. Keep Redis isolated and configure persistence, backup retention, alerts and restore rehearsal. The production file uses a pre-provisioned external Docker network. Supply its real name. No database, queue, worker or collector port is published.
+Use separate Linux hosts, accounts, networks, image digests, extension identities and databases for each stage. Provide DNS for two same-site HTTPS origins such as sibling hosts. The dashboard session uses Strict cookies. Provision private PostgreSQL and Redis with access controls, TLS and trusted CAs. Provide working client trust inside the containers. Keep Redis isolated and configure persistence, backup retention, alerts and restore rehearsal. Production uses two pre-provisioned external networks: an internal application network for the private services and a dedicated IPv4-only collection bridge (`172.31.90.0/24`). Supply both network names. No database, queue, worker or collector port is published.
 
 Use deploy/staging.env.example and deploy/production.env.example as names-only references. Create private env files with mode 0600 outside version control or inject secrets with the deployment platform. Review [Compose interpolation and precedence](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/). Remove conflicting exported variables before switching stages. The commands below assume the host shell separately receives the public build variables and image tags. Compose env files do not export them to the shell.
 
@@ -40,6 +40,7 @@ Use deploy/staging.env.example and deploy/production.env.example as names-only r
 | --- | --- |
 | BACKEND_IMAGE, WEB_IMAGE | Approved immutable registry references including @sha256 and digest |
 | PRIVATE_NETWORK | Existing network reaching only required private services |
+| COLLECTION_NETWORK | Pre-created bridge, subnet `172.31.90.0/24`, IPv6 disabled; attach only worker and collector |
 | DATABASE_URL | PostgreSQL DSN for psycopg using verified TLS and scoped application credentials. Provision migration rights in the release environment |
 | REDIS_URL | Private authenticated rediss DSN with certificate verification |
 | WEB_ORIGINS, EXTENSION_IDS | Exact dashboard HTTPS origin without a trailing slash and the approved Chromium ID for this stage |
@@ -49,21 +50,55 @@ Use deploy/staging.env.example and deploy/production.env.example as names-only r
 | MPHISH_WEB, MPHISH_API, MPHISH_ID | Same approved web origin, API origin and extension ID for the connected package |
 | BACKEND_TAG, WEB_TAG | Operator-selected review image tags for the two build commands |
 | SMOKE_EMAIL, SMOKE_PASSWORD | Disposable smoke account in the target environment. Provide to the smoke process only |
+| COLLECTOR_DNS_1, COLLECTOR_DNS_2 | Two operator-approved public IPv4 resolver addresses; no defaults are provided |
+| COLLECTOR_EGRESS_ATTESTATION_FILE | Set to `/run/mphish/collector-egress.json`; volatile host file, invalidated on reboot |
 
 ```sh
 docker build -f backend/Dockerfile -t "$BACKEND_TAG" .
 docker build --build-arg NEXT_PUBLIC_API_URL="$NEXT_PUBLIC_API_URL" --build-arg NEXT_PUBLIC_REGISTRATION=false -t "$WEB_TAG" web
 ```
 
-Use the authorized image approval and distribution process. Set the resulting image digests before startup. No registry upload is automated. The collector uses a dedicated bridge and a fixed IP. Confirm the subnet and Docker iptables backend with the operator. Review the host firewall change in deploy/collector-firewall.sh before applying. Confirm the isolation boundary, outbound policy and DNS behavior in staging before enabling traffic. Reapply reviewed rules after engine or host restarts. Verify the recovery path before migrating.
+Use the authorized image approval and distribution process. Set the resulting image digests before startup. No registry upload is automated. The base production Compose file keeps collection offline. Live mode is a separate overlay and fails closed unless a fresh host attestation exists. The Linux iptables policy blocks private, loopback, link-local, metadata and reserved IPv4 ranges; the collector permits only approved DNS plus TCP 80/443, while the worker permits approved DNS plus its collector connection. The app also validates every destination and redirect, rejects non-public or mixed DNS answers, pins numeric addresses and checks the connected peer. IPv6 is disabled on the dedicated bridge.
+
+First review subnet conflicts and firewall implementation. Provision `COLLECTION_NETWORK` as an external IPv4-only bridge on `172.31.90.0/24`, and provision `PRIVATE_NETWORK` with Docker's `Internal` flag enabled. Derive the collection bridge interface with `docker network inspect -f '{{.Id}}' "$COLLECTION_NETWORK"` (prefix it with `br-`). Set `COLLECTOR_DNS_SERVERS` to the same comma-separated resolver IPs as `COLLECTOR_DNS_1` and `_2`. Use `/run/mphish/collector-egress.json` for `COLLECTOR_EGRESS_ATTESTATION_FILE`; do not store the attestation on a persistent volume.
+
+Install the boot-time invalidation and renewal units. Copy the protected staging environment file to `/etc/mphish/staging.env`; set `MPHISH_COMPOSE_ENV_FILE` to that absolute path. Populate `/etc/mphish/live-attestation.env` from the example with the source root, project name, external networks, bridge interface, approved resolver IPs, authorized test URL and volatile attestation path. Keep it root-owned and mode 0600.
 
 ```sh
-docker compose -p aegis-staging --env-file deploy/staging.env -f deploy/compose.production.yml config --quiet
-sudo sh deploy/collector-firewall.sh
-docker compose -p aegis-staging --env-file deploy/staging.env -f deploy/compose.production.yml up -d
-docker compose -p aegis-staging --env-file deploy/staging.env -f deploy/compose.production.yml ps -a
-docker compose -p aegis-staging --env-file deploy/staging.env -f deploy/compose.production.yml run --rm --no-deps api python -m backend.app.manage create-user --email "$SMOKE_EMAIL"
+sudo install -D -m 0644 deploy/mphish-attestation-tmpfiles.conf /etc/tmpfiles.d/mphish-attestation.conf
+sudo install -D -m 0755 deploy/collector-firewall.sh /usr/local/sbin/mphish-install-collector-firewall
+sudo install -D -m 0755 deploy/refresh-egress-attestation.sh /usr/local/sbin/mphish-refresh-egress-attestation
+sudo install -D -m 0644 deploy/mphish-collector-firewall.service /etc/systemd/system/mphish-collector-firewall.service
+sudo install -D -m 0644 deploy/mphish-egress-attestation.service /etc/systemd/system/mphish-egress-attestation.service
+sudo install -D -m 0644 deploy/mphish-egress-attestation.timer /etc/systemd/system/mphish-egress-attestation.timer
+sudo install -D -m 0644 deploy/docker.service.d/10-mphish-attestation.conf /etc/systemd/system/docker.service.d/10-mphish-attestation.conf
+sudo install -D -m 0600 deploy/live-attestation.env.example /etc/mphish/live-attestation.env
+sudoedit /etc/mphish/live-attestation.env
+sudo systemctl daemon-reload
+sudo systemd-tmpfiles --create /etc/tmpfiles.d/mphish-attestation.conf
+sudo systemctl enable --now mphish-egress-attestation.timer
 ```
+
+The host must be dedicated to this deployment: the Docker drop-in makes Docker wait for systemd-tmpfiles. The tmpfiles rule creates an empty, invalid attestation before Docker starts. The firewall unit reinstalls the scoped rules after Docker is available; attestation renewal requires that unit to succeed. The timer verifies every two minutes, while application attestations expire after five minutes. A failed verification writes `verified:false`; if writing fails, the application gate still rejects expired or invalid data. Alert on failures of either systemd service and inspect `journalctl -u mphish-collector-firewall.service -u mphish-egress-attestation.service`. At boot, live collection remains closed until both firewall installation and verification succeed. If firewall state is changed or lost later, restart `mphish-collector-firewall.service` and then rerun the attestation service; never manually mark an attestation verified.
+
+Set `COLLECTOR_EGRESS_ATTESTATION_FILE=/run/mphish/collector-egress.json` in the protected Compose env file and apply the firewall before attaching any containers:
+
+```sh
+docker network create --driver bridge --subnet 172.31.90.0/24 --ipv6=false "$COLLECTION_NETWORK"
+export COLLECTION_BRIDGE="br-$(docker network inspect -f '{{.Id}}' "$COLLECTION_NETWORK" | cut -c1-12)"
+export COLLECTOR_DNS_SERVERS="$COLLECTOR_DNS_1,$COLLECTOR_DNS_2"
+sudo --preserve-env=COLLECTOR_DNS_SERVERS,COLLECTION_BRIDGE sh deploy/collector-firewall.sh
+docker compose -p aegis-staging --env-file /etc/mphish/staging.env -f deploy/compose.production.yml config --quiet
+docker compose -p aegis-staging --env-file /etc/mphish/staging.env -f deploy/compose.production.yml -f deploy/compose.live.yml config --quiet
+docker compose -p aegis-staging --env-file /etc/mphish/staging.env -f deploy/compose.production.yml -f deploy/compose.live.yml up -d
+docker compose -p aegis-staging --env-file /etc/mphish/staging.env -f deploy/compose.production.yml ps -a
+sudo systemctl start mphish-egress-attestation.service
+sudo systemctl show mphish-egress-attestation.service --property=Result --value
+docker exec "$(docker compose -p aegis-staging --env-file /etc/mphish/staging.env -f deploy/compose.production.yml ps -q collector)" python -c "from backend.app.collector import live_egress_verified; assert live_egress_verified() == (True, 'verified')"
+docker compose -p aegis-staging --env-file /etc/mphish/staging.env -f deploy/compose.production.yml run --rm --no-deps api python -m backend.app.manage create-user --email "$SMOKE_EMAIL"
+```
+
+Replace the test URL with an operator-authorized HTTPS host that returns bounded HTML; the verifier performs passive GETs. It must observe actual firewall counter increments for blocked metadata/private destinations, prove worker public HTTPS egress is denied, verify independent worker DNS, and exercise the real collector gate before writing the attestation. `systemctl start` must succeed and the result must be `success` before enabling collection. The `/run` file is read-only in both containers and expires after five minutes; each failed refresh overwrites it with an invalid value. The timer renews at two-minute intervals. This procedure is Linux-only and is not certified by the Windows Docker Desktop deployment. Never use the live overlay until the host firewall and verifier pass on the actual staging host.
 
 Create the isolated staging account once, entering its password interactively. The create-user command provisions an ordinary account. Reserve create-admin for an authorized administrator. There is no invitation or password-reset workflow. Existing users can sign in. Public signup remains closed. Migration revision 0005 must complete before API, worker and dispatcher startup.
 

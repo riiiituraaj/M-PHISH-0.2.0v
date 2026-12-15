@@ -48,6 +48,13 @@ def test_all_route_families_require_session(client):
             == 401
         )
         assert (
+            client.post(
+                prefix + "/assess/text",
+                json={"input_type": "sms", "text": "verify now"},
+            ).status_code
+            == 401
+        )
+        assert (
             client.post(prefix + "/investigations", json={"url": "https://example.com"}).status_code
             == 401
         )
@@ -182,6 +189,41 @@ def test_sensitive_payload_rejected_without_echo(signed):
     assert response.status_code == 422
     assert "secret-sentinel" not in response.text
     assert response.json()["request_id"] == response.headers["X-Request-ID"]
+
+
+def test_text_and_file_assessment_contracts_abstain(signed):
+    text = signed.post(
+        "/api/v1/assess/text",
+        json={
+            "input_type": "sms",
+            "text": "ACT NOW: verify your password at https://example.test/login",
+        },
+    )
+    assert text.status_code == 200
+    text_report = text.json()["data"]
+    assert text_report["trust"]["contract_version"] == "trust-1"
+    assert text_report["trust"]["input_type"] == "sms"
+    assert text_report["trust"]["state"] == "insufficient"
+    assert text_report["trust"]["score"] is None
+    assert "password" not in str(text_report)
+    assert text_report["id"] == text_report["trust"]["assessment_id"]
+
+    file = signed.post(
+        "/api/v1/assess/file",
+        json={
+            "file_name": "invoice.exe",
+            "mime_type": "application/octet-stream",
+            "size_bytes": 123456,
+            "sha256": "a" * 64,
+        },
+    )
+    assert file.status_code == 200
+    file_report = file.json()["data"]
+    assert file_report["trust"]["contract_version"] == "trust-1"
+    assert file_report["trust"]["input_type"] == "file"
+    assert file_report["trust"]["state"] == "insufficient"
+    assert file_report["trust"]["score"] is None
+    assert file_report["id"] == file_report["trust"]["assessment_id"]
 
 
 def test_queue_capacity_and_delete_account(signed):

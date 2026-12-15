@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>M-PHISH X · Safe extension fixture</title>
+    <style>
+      :root { color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; }
+      body { max-width: 46rem; margin: 3rem auto; padding: 1.5rem; color: #eef4ff; background: #0b1020; }
+      main { padding: 2rem; border: 1px solid #53617c; border-radius: 1.25rem; background: #171f35; }
+      input, button { display: block; box-sizing: border-box; width: 100%; margin-top: 1rem; padding: .8rem; }
+      button { color: #081529; background: #aaf3ff; border: 0; border-radius: .6rem; font-weight: 700; }
+      .note { color: #bbcae0; }
+      code { overflow-wrap: anywhere; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="note">CONTROLLED LOCAL FIXTURE · NO REAL CREDENTIALS</p>
+      <h1>Safe extension interaction test</h1>
+      <p>
+        This synthetic form requests email and password fields and names a
+        reserved <code>.invalid</code> recipient. Do not enter real information.
+        The dashboard's local-only AEGIS rules can pause the submit action.
+      </p>
+      <form action="https://credential-collector.invalid/submit" method="post">
+        <label>Email <input type="email" name="email" autocomplete="off" /></label>
+        <label>Password <input type="password" name="password" autocomplete="off" /></label>
+        <button type="submit">Test the extension warning</button>
+      </form>
+      <p class="note">
+        The application security policy permits form submission only to this
+        origin. The reserved destination cannot receive a request.
+      </p>
+    </main>
+  </body>
+</html>

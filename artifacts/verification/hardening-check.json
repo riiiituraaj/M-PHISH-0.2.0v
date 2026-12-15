@@ -1,12 +1,32 @@
 {
   "firewall": {
     "collector_ip": "172.31.90.10",
-    "blocked_ranges": 8,
-    "ok": true
+    "blocked_cidr_count": 14,
+    "required_ranges_verified": 8,
+    "configuration_valid": true,
+    "runtime_enforcement": "not_verified"
   },
   "policy": {
     "license": "Apache-2.0",
     "compose_hardened": true,
+    "collector_network_configured": true,
     "ok": true
-  }
+  },
+  "local_collector_isolation": {
+    "container": "m-phish-docker-check-collector-1",
+    "network": "m-phish-docker-check_collector-private",
+    "network_internal": true,
+    "ipv6_enabled": false,
+    "default_route_present": false,
+    "read_only_rootfs": true,
+    "cap_drop_all": true,
+    "no_new_privileges": true,
+    "network_isolation_verified": true,
+    "container_hardening_verified": true,
+    "verified": true,
+    "dns_forwarding": "not_tested",
+    "scope": "Local routing and runtime flags only; Docker DNS forwarding and production host firewall/egress are not verified."
+  },
+  "production_egress_verified": false,
+  "release_status": "NO-GO"
 }

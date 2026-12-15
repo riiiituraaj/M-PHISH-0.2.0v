@@ -220,11 +220,42 @@ def derive(url, page, html, text=""):
     }
 
 
-def unavailable(reason="disabled_provider"):
+ACQUISITION_MESSAGES = {
+    "collector_service_unavailable": "The collector service could not be reached.",
+    "offline_mode": "Page acquisition is disabled in offline mode.",
+    "dns_resolver_unavailable": "The collector's DNS resolver is temporarily unavailable.",
+    "dns_negative": "The configured resolver returned a name-not-found response.",
+    "network_access_restricted": "The live collection network policy denied this request.",
+    "connection_timeout": "The target did not respond within the collection time limit.",
+    "tls_failure": "A secure connection could not be validated.",
+    "target_rejected": "The destination was rejected by the public-network safety policy.",
+    "http_acquisition_failure": "The target returned an HTTP response that could not be acquired.",
+    "parsing_failure": "The acquired response could not be safely parsed.",
+    "partial_evidence": "Only partial page evidence was acquired.",
+    "successful_evidence_acquisition": "Page evidence was acquired successfully.",
+}
+
+
+def acquisition(status, stage, *, detail=None):
+    result = {
+        "status": status,
+        "stage": stage,
+        "message": ACQUISITION_MESSAGES.get(status, "Page acquisition did not complete."),
+    }
+    if detail:
+        result["detail"] = detail
+    return result
+
+
+def unavailable(reason="disabled_provider", *, status=None, stage="collection", detail=None):
+    status = status or (
+        reason if reason in ACQUISITION_MESSAGES else "collector_service_unavailable"
+    )
     return {
         "available": False,
         "availability": "unavailable",
         "reason": reason,
+        "acquisition": acquisition(status, stage, detail=detail),
         "title": "Unavailable",
         "forms": None,
         "password_inputs": None,
@@ -236,7 +267,9 @@ def unavailable(reason="disabled_provider"):
 def analyze_sync(url, timeout_seconds=20, max_redirects=5, max_requests=100, visual_consent=False):
     endpoint = os.getenv("CRAWLER_URL")
     if not endpoint:
-        return unavailable()
+        mode = os.getenv("COLLECTION_MODE", "offline").lower()
+        status = "offline_mode" if mode == "offline" else "collector_service_unavailable"
+        return unavailable(status, stage="configuration")
     try:
         with httpx.Client(timeout=min(timeout_seconds, 20), trust_env=False) as client:  # noqa: SIM117 -- close response before JSON parsing
             with client.stream(
@@ -249,9 +282,37 @@ def analyze_sync(url, timeout_seconds=20, max_redirects=5, max_requests=100, vis
                 for chunk in response.iter_bytes():
                     body.extend(chunk)
                     if len(body) > 2_000_000:
-                        return unavailable("response_size_limit")
+                        return unavailable(
+                            "response_size_limit",
+                            status="parsing_failure",
+                            stage="collector_response",
+                        )
         import json
 
-        return json.loads(body)
-    except (ValueError, httpx.HTTPError):
-        return unavailable("collector_unavailable")
+        result = json.loads(body)
+        if not isinstance(result, dict):
+            return unavailable("invalid_collector_response", status="parsing_failure")
+        if "acquisition" not in result:
+            reason = result.get("reason")
+            status = reason if reason in ACQUISITION_MESSAGES else (
+                "partial_evidence"
+                if result.get("availability") == "partial"
+                else "successful_evidence_acquisition"
+                if result.get("availability") == "available"
+                else "collector_service_unavailable"
+            )
+            result["acquisition"] = acquisition(status, "collector_response")
+        return result
+    except httpx.TimeoutException:
+        return unavailable("connection_timeout", stage="collector_request")
+    except httpx.HTTPStatusError as error:
+        status = (
+            "collector_service_unavailable"
+            if error.response.status_code >= 500
+            else "http_acquisition_failure"
+        )
+        return unavailable(status, stage="collector_response")
+    except httpx.HTTPError:
+        return unavailable("collector_service_unavailable", stage="collector_request")
+    except (ValueError, UnicodeDecodeError):
+        return unavailable("invalid_collector_response", status="parsing_failure")

@@ -193,8 +193,33 @@ export class ApiError extends Error {
     this.name = "ApiError";
   }
 }
+export const SESSION_EXPIRED_EVENT = "m-phish:session-expired";
+function notifySessionExpired(path: string, status: number) {
+  if (
+    status === 401 &&
+    !path.startsWith("/api/v1/auth/") &&
+    typeof window !== "undefined"
+  )
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+}
+export function apiOriginForBrowserHost(
+  configured: string | undefined,
+  pageHostname?: string,
+) {
+  const origin = configured || "http://localhost:8000";
+  const url = new URL(origin);
+  const loopbackHosts = new Set(["localhost", "127.0.0.1"]);
+  if (pageHostname && loopbackHosts.has(pageHostname) && loopbackHosts.has(url.hostname)) {
+    url.hostname = pageHostname;
+    return url.origin;
+  }
+  return origin;
+}
 export const apiBase = () =>
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  apiOriginForBrowserHost(
+    process.env.NEXT_PUBLIC_API_URL,
+    typeof window === "undefined" ? undefined : window.location.hostname,
+  );
 export const percent = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value)
     ? (value * 100).toFixed(1) + "%"
@@ -218,6 +243,23 @@ export function normalizeUrl(value: string) {
   )
     throw new Error("Enter a public HTTP(S) URL without embedded credentials.");
   return url.origin + "/";
+}
+export function safeReturnPath(value: string | null) {
+  if (
+    !value ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\")
+  )
+    return "/";
+  const url = new URL(value, "https://m-phish.invalid");
+  if (
+    url.origin !== "https://m-phish.invalid" ||
+    url.pathname === "/signin" ||
+    url.pathname === "/connect"
+  )
+    return "/";
+  return url.pathname + url.search + url.hash;
 }
 export async function request<T>(
   path: string,
@@ -244,6 +286,7 @@ export async function request<T>(
     );
   }
   const payload = await response.json().catch(() => null);
+  notifySessionExpired(path, response.status);
   if (!response.ok || !payload?.success) {
     const message =
       typeof payload?.error === "string"
@@ -323,6 +366,10 @@ export async function downloadExport(id: string, format: "json" | "pdf") {
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
     },
+  );
+  notifySessionExpired(
+    "/api/v1/investigations/" + encodeURIComponent(id) + "/export",
+    response.status,
   );
   if (!response.ok)
     throw new ApiError(

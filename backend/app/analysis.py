@@ -11,7 +11,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 from .core.network import parse_target, redact_url
 from .services.campaign.analyzer import analyze_campaign_similarity
 from .services.context.engine import build_relationships
-from .services.domain.analyzer import analyze as domain_unavailable
+from .services.domain.analyzer import analyze as analyze_domain
 from .services.domain.rdap import CachedRegistration
 from .services.ml.registry import Run, elapsed, infer
 from .services.ml.registry import select_warning_model as select_warning_model
@@ -236,7 +236,24 @@ def build_report(
         )
     ]
     started = time.perf_counter()
-    domain = domain_unavailable(url)
+    domain_started = time.perf_counter()
+    domain = analyze_domain(url, allow_network=remote and fixture_html is None)
+    dns_available = domain.get("availability") == "available" and bool(
+        domain.get("a_records") or domain.get("aaaa_records")
+    )
+    runs.append(
+        Run(
+            analyzer="domain_dns",
+            version="1",
+            scope="hostname address records",
+            status="available" if dns_available else "unavailable",
+            duration_ms=elapsed(domain_started),
+            evidence_ids=[],
+            limitations=[
+                "DNS answers establish address resolution, not ownership or site safety."
+            ],
+        )
+    )
     page = (
         analyze_sync(url, visual_consent=context.get("visual_consent", False))
         if remote
@@ -252,7 +269,16 @@ def build_report(
         },
     )
     raw_html = page.pop("raw_html", "")
-    domain = page.pop("domain_analysis", domain)
+    collected_domain = page.pop("domain_analysis", None)
+    if collected_domain:
+        if domain.get("availability") == "available":
+            domain["collector_addresses"] = (
+                collected_domain.get("a_records", [])
+                + collected_domain.get("aaaa_records", [])
+            )
+            domain["tls"] = collected_domain.get("tls", domain.get("tls"))
+        else:
+            domain = collected_domain
     if remote and fixture_html is None:
         registration = domain.get("registration") or {}
         if registration.get("availability") != "available":
@@ -295,6 +321,8 @@ def build_report(
         # Aggregate client categories cannot associate a particular field with a form.
         client_page["form_action_url"] = None
         if not page_available(page):
+            client_page["acquisition"] = page.get("acquisition")
+            client_page["collection_reason"] = page.get("reason")
             page = client_page
         else:
             page["client_observations"] = client_page

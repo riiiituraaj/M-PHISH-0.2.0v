@@ -54,17 +54,21 @@ services:
     environment:
       <<: *appenv
       CRAWLER_URL: http://collector:8081
+      DOMAIN_DNS_MODE: offline
       ML_CNN_ALLOW_UNGATED: "false"
       ML_CNN_ARTIFACT_PATH: ""
       ML_ARTIFACT_PATH: ""
-    networks: [private, collection]
+    networks:
+      private: {}
+      collection:
+        ipv4_address: 172.31.90.11
     healthcheck: {disable: true}
     command: ["python", "-m", "backend.app.worker"]
     depends_on:
       migrate: {condition: service_completed_successfully}
   collector:
     <<: *runtime
-    environment: {APP_ENV: collector}
+    environment: {APP_ENV: collector, COLLECTION_MODE: offline}
     networks:
       collection:
         ipv4_address: 172.31.90.10
@@ -85,7 +89,5 @@ networks:
     external: true
     name: ${PRIVATE_NETWORK:?Provision a private network with PostgreSQL and Redis}
   collection:
-    enable_ipv6: false
-    driver: bridge
-    ipam:
-      config: [{subnet: "172.31.90.0/24"}]
+    external: true
+    name: ${COLLECTION_NETWORK:?Provision the restricted collection bridge before startup}

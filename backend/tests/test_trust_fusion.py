@@ -1,6 +1,10 @@
 from datetime import UTC, datetime
 
-from backend.app.services.trust.fusion import fuse
+from backend.app.services.trust.fusion import (
+    file_metadata_assessment,
+    fuse,
+    text_assessment,
+)
 
 
 def report_fixture(**overrides):
@@ -111,3 +115,37 @@ def test_critical_action_remains_visible_when_evidence_is_limited():
     assert trust["critical_actions"][0]["guidance"] == (
         "Cancel and verify the recipient independently."
     )
+
+
+def test_text_assessment_abstains_and_does_not_store_text():
+    trust = text_assessment(
+        "sms",
+        "ACT NOW. Verify your password at https://example.test/login",
+        "text-assessment-123",
+        datetime.now(UTC),
+    )
+
+    assert trust["input_type"] == "sms"
+    assert trust["assessment_id"] == "text-assessment-123"
+    assert trust["state"] == "insufficient"
+    assert trust["score"] is None
+    assert trust["modalities"]["communication"]["state"] == "available"
+    assert "password" not in str(trust["target"]).lower()
+    assert trust["principal_findings"]
+
+
+def test_file_metadata_assessment_abstains_without_scanning():
+    trust = file_metadata_assessment(
+        "invoice.exe",
+        "application/octet-stream",
+        123456,
+        "a" * 64,
+        "file-assessment-123",
+        datetime.now(UTC),
+    )
+
+    assert trust["input_type"] == "file"
+    assert trust["state"] == "insufficient"
+    assert trust["score"] is None
+    assert trust["modalities"]["download"]["state"] == "available"
+    assert trust["principal_findings"]

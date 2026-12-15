@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   // <define:__SERVICE__>
-  var define_SERVICE_default = { api: "http://localhost:8000", web: "http://localhost:3000", id: "" };
+  var define_SERVICE_default = { api: "http://localhost:18080", web: "http://localhost:18301", id: "" };
 
   // ../web/lib/trust.ts
   function readTrust(data, now = Date.now()) {
@@ -128,7 +128,7 @@
     ${timestamp ? "<small>Checked " + escapeHtml(new Date(timestamp).toLocaleString()) + "</small>" : ""}
     <p role="status">${escapeHtml(!prefs.protectionEnabled ? "Resume protection to check this page." : pending ? result.message : t?.recommendation || result.message)}</p>
     ${!stale && t?.principal_findings.length ? "<ul>" + t.principal_findings.map((v) => "<li>" + escapeHtml(v) + "</li>").join("") + "</ul>" : ""}
-    ${t ? "<details><summary>Evidence and coverage</summary><p>" + escapeHtml(t.rationale) + "</p>" + Object.values(t.modalities).map((m) => '<div class="modality"><strong>' + escapeHtml(m.label) + "</strong> " + escapeHtml(stale && m.state === "available" ? "stale" : m.state.replace(/_/g, " ")) + "</div>").join("") + "</details>" : ""}
+    ${t ? "<details><summary>Evidence and coverage</summary><p>" + escapeHtml(t.rationale) + "</p>" + Object.values(t.modalities).map((m) => '<div class="modality"><strong>' + escapeHtml(m.label) + "</strong> " + escapeHtml(stale && m.state === "available" ? "stale" : m.state.replace(/_/g, " ")) + "<small>" + escapeHtml(m.detail) + "</small></div>").join("") + "</details>" : ""}
 
     ${canCheck ? `<button id="check" ${result.availability === "pending" ? "disabled" : ""}>Check this website</button>
     ${cloud ? `<button class="quiet" id="deep" ${result.availability === "pending" ? "disabled" : ""}>Request investigation</button>` : ""}` : ""}

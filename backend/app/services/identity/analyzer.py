@@ -172,7 +172,19 @@ def analyze_identity(url: str, page_data: dict, html_sample: str = "") -> Identi
         ),
         None,
     )
-    claimed = brand["brand"] if brand else host
+    hostname_brand = next(
+        (
+            service
+            for service in KNOWN_SERVICES
+            if any(
+                keyword.replace(" ", "") in host
+                for keyword in service["keywords"]
+                if len(keyword.replace(" ", "")) >= 5
+            )
+        ),
+        None,
+    )
+    claimed = brand["brand"] if brand else hostname_brand["brand"] if hostname_brand else host
     source = CATALOG_SOURCES.get(claimed)
     official = bool(brand and any(host_matches(host, d) for d in brand["official_domains"]))
     authentication_claim = has_password and bool(
@@ -188,9 +200,14 @@ def analyze_identity(url: str, page_data: dict, html_sample: str = "") -> Identi
         and relation not in {"known_identity_provider", "known_payment_provider"}
     )
     if not observed:
-        consistency, explanation = (
-            "UNKNOWN",
-            "Page content was unavailable; no identity claim or destination was evaluated.",
+        consistency = "UNKNOWN"
+        explanation = (
+            "Page content and recipient were unavailable. "
+            + (
+                "The hostname matched a limited brand catalogue, but that alone does not establish an identity claim."
+                if hostname_brand
+                else "The hostname was checked against a limited local catalogue; site identity remains unverified."
+            )
         )
     elif suspected:
         consistency = "LOW"
@@ -214,7 +231,7 @@ def analyze_identity(url: str, page_data: dict, html_sample: str = "") -> Identi
         explanation,
         route,
         suspected,
-        "available" if observed else "unavailable",
+        "available" if observed else "partial",
         relation,
         CATALOG_VERSION,
         source,

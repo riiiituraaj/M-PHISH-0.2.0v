@@ -33,7 +33,10 @@ The Next.js dashboard and Chromium MV3 extension use a FastAPI service. Account 
 Use Python 3.12 and a recent Node.js release. CI targets Node 22. Local verification used Node 24. Run from the project root with an activated virtual environment. Keep local environment files out of source control. Supply configuration as process environment variables.
 
 The recommended containerized local stack runs PostgreSQL, Redis, the API, dispatcher,
-worker, passive collector and Next.js dashboard together:
+worker, passive collector and Next.js dashboard together. The collector is attached
+only to an internal Docker network with no outbound route; it cannot fetch public
+sites in this local stack. Do not start a host-networked collector or enable public
+collection until the host egress policy has been applied and verified.
 
 ```sh
 docker compose --env-file deploy/local.env up -d --build
@@ -66,23 +69,19 @@ In another terminal run `npm --prefix web run dev` and open http://localhost:300
 
 With the default file-backed SQLite database and no `REDIS_URL`, the development API automatically starts a separate investigation worker. It checks for pending jobs twice a second when idle and restarts if it exits. Check [local readiness](http://localhost:8000/api/v1/ready) for `"queue": "available"` and `"worker": "local"`. The automatic worker follows the API lifetime. For manual control set `LOCAL_WORKER=false` before starting the API and run `python scripts/local_worker.py` in another terminal using the same database.
 
-When `REDIS_URL` is supplied, start Redis, `python -m backend.app.jobs` and `python -m backend.app.worker` as separate services on Linux. Missing collector configuration limits coverage to address and other available evidence. A completed report may correctly say there is insufficient evidence. The local Compose template expects an injected LOCAL_DB_PASSWORD and matching LOCAL_DATABASE_URL for the db service. It has no live collector.
+When `REDIS_URL` is supplied, start Redis, `python -m backend.app.jobs` and `python -m backend.app.worker` as separate services on Linux. Missing or network-isolated collection limits coverage to address and other available evidence. A completed report may correctly say there is insufficient evidence. The local Compose template expects an injected LOCAL_DB_PASSWORD and matching LOCAL_DATABASE_URL for the db service.
 
-### Optional local collector and CNN research
+### Optional local CNN research
 
-For a fuller local investigation, run the passive collector in its own PowerShell
-terminal from the repository root:
+The local CNN can be enabled for research diagnostics without enabling collection.
+Keep `CRAWLER_URL` unset; use synthetic fixtures or an authorized, isolated staging
+environment for page-level evaluation. The model remains research-only and must not
+be used for production decisions.
 
-```powershell
-$env:APP_ENV = "collector"
-.\.venv\Scripts\python.exe -m uvicorn backend.app.collector:app --host 127.0.0.1 --port 8001 --no-access-log
-```
-
-In the API terminal, set the collector and the checksum-pinned local CNN before
-starting or restarting the API:
+For offline report diagnostics, set the checksum-pinned model before starting or
+restarting the API:
 
 ```powershell
-$env:CRAWLER_URL = "http://127.0.0.1:8001"
 $env:ML_CNN_ARTIFACT_PATH = "$PWD\artifacts\cnn\url_cnn.json"
 $env:ML_CNN_ARTIFACT_SHA256 = "faa6b8c188efe1996f15243964e543b3b41c56bdaed7ef04973ecf55a265e6ee"
 $env:ML_CNN_ALLOW_UNGATED = "true"
@@ -99,7 +98,8 @@ risk score or action decision: its current upper 95% false-positive bound is
 above the project's release limit, and live-page extraction has not been
 validated. These local settings are for development only; never enable the
 ungated model in production. The collector accepts only bounded passive
-public-page HTML and does not execute page scripts or submit forms.
+page HTML and does not execute page scripts or submit forms. Its application-level
+URL checks do not replace network egress isolation.
 
 ## Tests, research and release
 

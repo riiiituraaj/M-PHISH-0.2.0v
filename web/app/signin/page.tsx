@@ -1,35 +1,52 @@
 "use client";
-import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
-import { signIn } from "../../lib/api";
+import { FormEvent, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { safeReturnPath, signIn } from "../../lib/api";
 import { ErrorNotice, useSession } from "../../components/auth";
 const registrationEnabled =
   process.env.NEXT_PUBLIC_REGISTRATION === "true" ||
   (process.env.NODE_ENV === "development" &&
     process.env.NEXT_PUBLIC_REGISTRATION !== "false");
 export default function SignIn() {
-  const { refresh } = useSession();
+  const { refresh, user, loading, error: sessionError } = useSession();
   const router = useRouter();
+  const pathname = usePathname();
   const [register, setRegister] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  useEffect(() => {
+    if (loading || !user || pathname === "/connect") return;
+    const next = new URLSearchParams(window.location.search).get("next");
+    router.replace(safeReturnPath(next));
+  }, [loading, pathname, router, user]);
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      await signIn(email, password, register);
+      const result = await signIn(email, password, register);
       setPassword("");
-      await refresh();
-      if (location.pathname !== "/connect") router.replace("/");
+      const current = await refresh();
+      if (!current || current.id !== result.user.id)
+        throw new Error("Your session could not be confirmed. Please try again.");
     } catch (e) {
       setError(e);
     } finally {
       setBusy(false);
     }
   }
+  if (loading || (user && pathname !== "/connect"))
+    return (
+      <main>
+        <p role="status">
+          {user
+            ? "You’re already signed in. Returning…"
+            : "Checking your session…"}
+        </p>
+      </main>
+    );
   return (
     <main className="auth-page">
       <section className="surface setting-card">
@@ -73,7 +90,7 @@ export default function SignIn() {
           <button className="primary-action" disabled={busy}>
             {busy ? "Please wait…" : register ? "Create account" : "Sign in"}
           </button>
-          <ErrorNotice error={error} />
+          <ErrorNotice error={error || sessionError} />
         </form>
         {registrationEnabled && (
           <button

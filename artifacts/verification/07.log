@@ -1,11 +1,39 @@
-........................................................................ [ 42%]
-........................................................................ [ 85%]
-.........................                                                [100%]
-============================== warnings summary ===============================
-.venv\Lib\site-packages\fastapi\testclient.py:1
-  D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
-    from starlette.testclient import TestClient as TestClient  # noqa
+✔ origin-only redaction removes paths, queries, fragments and rejects credentials (1.5488ms)
+✔ backend accepts exact HTTPS origins and localhost development only (0.3601ms)
+✔ unknown local check never certifies safety or returns probability (0.5323ms)
+✔ observations allow categories and redacted origins, never values or arbitrary fields (0.3555ms)
+✔ action details strip credential values and unknown properties (0.3101ms)
+✔ HTML escaping prevents attribute and text injection (0.2934ms)
+✔ exclusions match exact origins, expire and never suffix-match (0.2859ms)
+✔ callback checks exact redirect, state and unambiguous one-use code (0.6444ms)
+✔ paused protection blocks interaction requests and outbound traffic (11.1223ms)
+✔ local mode never contacts service and remains partial (55.7984ms)
+✔ broker rejects wrong sender, frame, document and URL relationship (12.3415ms)
+✔ network failure explicitly reports unavailable without safety assertion (10.4542ms)
+✔ payloads contain only allowed observations and redacted origins (9.1976ms)
+✔ unknown interaction action never becomes an arbitrary network relay (9.5878ms)
+✔ a worker restart keeps session data and still checks the current document (10.7325ms)
+✔ expired session cannot send observations (8.3332ms)
+✔ late responses after a document change are stale (10.3244ms)
+✔ lost browser session restores local review before startup cleanup (8.9886ms)
+✔ a different configured service never inherits cloud checks (9.8265ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.2442
+Extension build developer
+Extension build local
+Verified m-phish-0.4.0-local.zip SHA256 293a0127a732d42ac0e2890c2a0494568c20ac27ab246ab672c8bf7e83e69bc0
 
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-169 passed, 1 warning in 40.42s
-
+npm notice run m-phish-extension@0.4.0 package
+npm notice run npm run typecheck && npm run test && npm run build && node scripts/build.cjs local && python scripts/package.py local
+npm notice run m-phish-extension@0.4.0 typecheck
+npm notice run tsc --noEmit
+npm notice run m-phish-extension@0.4.0 test
+npm notice run node tests/run.cjs
+npm notice run m-phish-extension@0.4.0 build
+npm notice run node scripts/build.cjs

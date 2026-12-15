@@ -235,6 +235,20 @@ export default function Home() {
             </section>
           )}
           <MessageCheck choose={value=>{if(!busy){setUrl(value);setQuick(undefined);setError(null);setResult(localAddress(value));document.getElementById("target")?.focus();}}}/>
+          <section className="demo-callout surface" aria-label="Demo Lab">
+            <div>
+              <div className="eyebrow">Controlled experience</div>
+              <strong>Explore the M-PHISH Demo Lab</strong>
+              <p>
+                {user
+                  ? "Run real assessment engines on isolated website, message, QR, download and interaction examples."
+                  : "Sign in to run isolated examples. Synthetic reports stay out of investigation history."}
+              </p>
+            </div>
+            <Link href="/demo" className="secondary-action">
+              Open Demo Lab <ArrowRight size={17} />
+            </Link>
+          </section>
           <Link href="/browser" className="more">
             <Chrome size={20} /> Get browser protection{" "}
             <ArrowUpRight size={16} />

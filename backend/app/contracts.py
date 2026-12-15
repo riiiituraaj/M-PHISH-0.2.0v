@@ -48,6 +48,18 @@ class InvestigationRequest(StrictModel):
         return redact_url(value)
 
 
+class TextAssessmentRequest(StrictModel):
+    input_type: Literal["email", "sms", "document", "qr"]
+    text: str = Field(min_length=1, max_length=12000)
+
+
+class FileMetadataRequest(StrictModel):
+    file_name: str = Field(min_length=1, max_length=255)
+    mime_type: str = Field(max_length=255)
+    size_bytes: int = Field(ge=0, le=10_000_000_000)
+    sha256: str | None = Field(default=None, pattern=r"^[a-fA-F0-9]{64}$")
+
+
 class ActionDetails(StrictModel):
     form_action: str | None = Field(default=None, max_length=4096)
     form_action_url: str | None = Field(default=None, max_length=4096)

@@ -12,6 +12,8 @@ def database(tmp_path, monkeypatch):
     monkeypatch.setenv("ALLOW_REGISTRATION", "true")
     # Unit tests that inspect the queued state run jobs explicitly.
     monkeypatch.setenv("LOCAL_WORKER", "false")
+    monkeypatch.setenv("DOMAIN_DNS_MODE", "offline")
+    monkeypatch.setenv("COLLECTION_MODE", "offline")
     monkeypatch.delenv("CRAWLER_URL", raising=False)
     monkeypatch.delenv("ML_ARTIFACT_PATH", raising=False)
     monkeypatch.setenv("EXTENSION_IDS", "a" * 32)

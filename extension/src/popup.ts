@@ -74,7 +74,7 @@ function render(result: Result) {
     ${timestamp?'<small>Checked '+esc(new Date(timestamp).toLocaleString())+'</small>':""}
     <p role="status">${esc(!prefs.protectionEnabled ? "Resume protection to check this page." : pending?result.message:t?.recommendation||result.message)}</p>
     ${!stale&&t?.principal_findings.length?"<ul>"+t.principal_findings.map(v=>"<li>"+esc(v)+"</li>").join("")+"</ul>":""}
-    ${t?'<details><summary>Evidence and coverage</summary><p>'+esc(t.rationale)+'</p>'+Object.values(t.modalities).map(m=>'<div class="modality"><strong>'+esc(m.label)+'</strong> '+esc(stale&&m.state==="available"?"stale":m.state.replace(/_/g," "))+'</div>').join("")+'</details>':""}
+    ${t?'<details><summary>Evidence and coverage</summary><p>'+esc(t.rationale)+'</p>'+Object.values(t.modalities).map(m=>'<div class="modality"><strong>'+esc(m.label)+'</strong> '+esc(stale&&m.state==="available"?"stale":m.state.replace(/_/g," "))+'<small>'+esc(m.detail)+'</small></div>').join("")+'</details>':""}
 
     ${
       canCheck

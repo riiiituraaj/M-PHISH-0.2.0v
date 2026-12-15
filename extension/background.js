@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   // <define:__SERVICE__>
-  var define_SERVICE_default = { api: "http://localhost:8000", web: "http://localhost:3000", id: "" };
+  var define_SERVICE_default = { api: "http://localhost:18080", web: "http://localhost:18301", id: "" };
 
   // ../web/lib/trust.ts
   function readTrust(data, now = Date.now()) {

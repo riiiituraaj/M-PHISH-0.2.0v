@@ -30,6 +30,7 @@ services:
       DATABASE_URL: ${LOCAL_DATABASE_URL:?Provide a matching local PostgreSQL DSN for db}
       REDIS_URL: redis://redis:6379/0
       CRAWLER_URL: http://collector:8081
+      DOMAIN_DNS_MODE: offline
       LOCAL_WORKER: "false"
       APP_ENV: development
       EXTENSION_IDS: ${EXTENSION_IDS:-}
@@ -39,6 +40,7 @@ services:
   api:
     build: {context: ., dockerfile: backend/Dockerfile}
     environment: *local
+    networks: [default, collector-private]
     ports: ["127.0.0.1:${LOCAL_API_PORT:-8000}:8000"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready',timeout=4)"]
@@ -63,6 +65,7 @@ services:
     build: {context: ., dockerfile: backend/Dockerfile}
     environment: *local
     command: ["python", "-m", "backend.app.worker"]
+    networks: [default, collector-private]
     healthcheck: {disable: true}
     restart: unless-stopped
     depends_on:
@@ -73,6 +76,12 @@ services:
     build: {context: ., dockerfile: backend/Dockerfile}
     environment:
       APP_ENV: collector
+      COLLECTION_MODE: offline
+    read_only: true
+    tmpfs: ["/tmp:size=64m,noexec,nosuid"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [collector-private]
     command: ["uvicorn", "backend.app.collector:app", "--host", "0.0.0.0", "--port", "8081", "--no-access-log", "--limit-concurrency", "4"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health',timeout=2)"]
@@ -108,3 +117,7 @@ services:
 volumes:
   database:
   queue:
+networks:
+  collector-private:
+    internal: true
+    enable_ipv6: false

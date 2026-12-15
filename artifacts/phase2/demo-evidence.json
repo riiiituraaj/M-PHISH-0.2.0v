@@ -1,0 +1,95 @@
+{
+  "recorded_at": "2026-12-14T13:58:49.0393089Z",
+  "scope": "Docker loopback demo fixtures; no live collection",
+  "account_cleanup": "requested",
+  "scenarios": [
+    {
+      "id": "benign-login",
+      "title": "benign login",
+      "assessment_id": "a2b06eda-7232-4614-9d80-f736c6dedcb4",
+      "state": "insufficient",
+      "score": null,
+      "classification": "Insufficient Evidence",
+      "coverage": 50,
+      "critical_actions": 0,
+      "methodology": "trust-policy-1"
+    },
+    {
+      "id": "redirect-example",
+      "title": "redirect example",
+      "assessment_id": "d6215bce-c93d-42a5-a49e-15f89941e279",
+      "state": "insufficient",
+      "score": null,
+      "classification": "Insufficient Evidence",
+      "coverage": 50,
+      "critical_actions": 0,
+      "methodology": "trust-policy-1"
+    },
+    {
+      "id": "download-risk",
+      "title": "download risk",
+      "assessment_id": "62738768-7c00-4547-a063-ab128f798a1d",
+      "state": "insufficient",
+      "score": null,
+      "classification": "Insufficient Evidence",
+      "coverage": 50,
+      "critical_actions": 0,
+      "methodology": "trust-policy-1"
+    },
+    {
+      "id": "simple-site",
+      "title": "simple site",
+      "assessment_id": "b07eb90e-a756-41b3-8881-db82f15026c6",
+      "state": "insufficient",
+      "score": null,
+      "classification": "Insufficient Evidence",
+      "coverage": 50,
+      "critical_actions": 0,
+      "methodology": "trust-policy-1"
+    },
+    {
+      "id": "synthetic-content",
+      "title": "synthetic content",
+      "assessment_id": "c3c3f11e-8e92-4233-b366-472f72407015",
+      "state": "insufficient",
+      "score": null,
+      "classification": "Insufficient Evidence",
+      "coverage": 50,
+      "critical_actions": 0,
+      "methodology": "trust-policy-1"
+    },
+    {
+      "id": "identity-mismatch",
+      "title": "identity mismatch",
+      "assessment_id": "a7cb608d-a6e9-4f83-a0cf-c1d82ef7bef1",
+      "state": "assessed",
+      "score": 6,
+      "classification": "Critical Risk",
+      "coverage": 50,
+      "critical_actions": 1,
+      "methodology": "trust-policy-1"
+    },
+    {
+      "id": "privacy-heavy",
+      "title": "privacy heavy",
+      "assessment_id": "56f3e70f-a3f9-422c-a2cf-05d68cf8bb57",
+      "state": "assessed",
+      "score": 38,
+      "classification": "High Risk",
+      "coverage": 50,
+      "critical_actions": 0,
+      "methodology": "trust-policy-1"
+    },
+    {
+      "id": "suspicious-login",
+      "title": "suspicious login",
+      "assessment_id": "ce2f1556-738b-420a-9688-7a42e978dc8a",
+      "state": "assessed",
+      "score": 38,
+      "classification": "High Risk",
+      "coverage": 50,
+      "critical_actions": 0,
+      "methodology": "trust-policy-1"
+    }
+  ]
+}

@@ -163,5 +163,7 @@ def test_lease_recovery_retry_exhaustion_and_collector_outage(tmp_path, monkeypa
 def test_hardening_script_passes():
     from scripts.hardening_check import check_collector_firewall, check_compose_and_policy
 
-    assert check_collector_firewall()["ok"] is True
+    assert check_collector_firewall()["configuration_valid"] is True
+    assert check_collector_firewall()["runtime_enforcement"] == "not_verified"
     assert check_compose_and_policy()["ok"] is True
+    assert check_compose_and_policy()["collector_network_configured"] is True

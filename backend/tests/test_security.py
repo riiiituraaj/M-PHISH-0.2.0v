@@ -1,4 +1,6 @@
+import errno
 import socket
+import ssl
 import time
 
 import pytest
@@ -45,6 +47,8 @@ def test_mixed_dns_answers_blocked(monkeypatch):
 def test_redirect_to_private_is_blocked_before_second_fetch(monkeypatch):
     from backend.app import collector
 
+    monkeypatch.setenv("COLLECTION_MODE", "live")
+    monkeypatch.setattr(collector, "live_egress_verified", lambda: (True, "verified"))
     calls = []
 
     def redirect(url, deadline):
@@ -54,7 +58,82 @@ def test_redirect_to_private_is_blocked_before_second_fetch(monkeypatch):
     monkeypatch.setattr(collector, "fetch", redirect)
     result = collect(Target(url="https://example.com"))
     assert result["availability"] == "unavailable"
+    assert result["acquisition"]["status"] == "target_rejected"
     assert len(calls) == 1
+
+
+def test_offline_collector_is_reachable_but_reports_offline_mode(monkeypatch):
+    from backend.app import collector
+
+    monkeypatch.setenv("COLLECTION_MODE", "offline")
+    monkeypatch.setattr(
+        collector,
+        "fetch",
+        lambda *_args, **_kwargs: pytest.fail("offline mode must not fetch"),
+    )
+
+    result = collect(Target(url="https://example.com"))
+
+    assert result["availability"] == "unavailable"
+    assert result["acquisition"]["status"] == "offline_mode"
+    assert result["acquisition"]["stage"] == "mode"
+
+
+def test_live_collector_fails_closed_without_fresh_egress_attestation(monkeypatch):
+    from backend.app import collector
+
+    monkeypatch.setenv("COLLECTION_MODE", "live")
+    monkeypatch.delenv("COLLECTOR_EGRESS_ATTESTATION", raising=False)
+    monkeypatch.setattr(
+        collector,
+        "fetch",
+        lambda *_args, **_kwargs: pytest.fail("unattested live mode must not fetch"),
+    )
+
+    result = collect(Target(url="https://example.com"))
+
+    assert result["acquisition"]["status"] == "network_access_restricted"
+    assert result["acquisition"]["detail"] == "attestation_not_configured"
+
+
+def test_reachable_inspect_endpoint_returns_structured_offline_contract(monkeypatch):
+    import json
+
+    from fastapi.testclient import TestClient
+
+    from backend.app import collector
+
+    result = collector.unavailable("offline_mode", stage="mode")
+    monkeypatch.setattr(
+        collector,
+        "bounded_run",
+        lambda *_args, **_kwargs: json.dumps(result).encode(),
+    )
+
+    response = TestClient(collector.app).post(
+        "/inspect",
+        json={"url": "https://example.com"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["acquisition"]["status"] == "offline_mode"
+
+
+@pytest.mark.parametrize(
+    ("error", "status"),
+    [
+        (socket.gaierror(socket.EAI_AGAIN, "temporary failure"), "dns_resolver_unavailable"),
+        (socket.gaierror(socket.EAI_NONAME, "not found"), "dns_negative"),
+        (TimeoutError("timeout"), "connection_timeout"),
+        (ssl.SSLError("bad certificate"), "tls_failure"),
+        (OSError(errno.ENETUNREACH, "no route"), "network_access_restricted"),
+        (ValueError("invalid response"), "parsing_failure"),
+    ],
+)
+def test_collector_failure_classification(error, status):
+    from backend.app.collector import classify_failure
+
+    assert classify_failure(error)[0] == status
 
 
 def test_connection_peer_mismatch_and_numeric_pin(monkeypatch):

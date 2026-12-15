@@ -19,6 +19,15 @@ test("URL normalization rejects credential URLs and non-public input", () => {
   assert.throws(() => api.normalizeUrl("https://user:password@example.com/"));
   assert.throws(() => api.normalizeUrl("localhost"));
 });
+test("post-auth return paths stay local and avoid redirect loops", () => {
+  assert.equal(api.safeReturnPath("/investigations/report-1"), "/investigations/report-1");
+  assert.equal(api.safeReturnPath("/settings?tab=privacy"), "/settings?tab=privacy");
+  assert.equal(api.safeReturnPath("https://attacker.example"), "/");
+  assert.equal(api.safeReturnPath("//attacker.example"), "/");
+  assert.equal(api.safeReturnPath("/\\attacker.example"), "/");
+  assert.equal(api.safeReturnPath("/signin"), "/");
+  assert.equal(api.safeReturnPath("/connect"), "/");
+});
 test("authenticated reads include cookies and prevent caching", async () => {
   let captured;
   const original = globalThis.fetch;
@@ -29,6 +38,30 @@ test("expired sessions preserve HTTP status and request correlation", async () =
   const original = globalThis.fetch;
   globalThis.fetch = async () => new Response(JSON.stringify({ success: false, error: { message: "Session expired." }, request_id: "req-test" }), { status: 401 });
   try { await assert.rejects(api.getReport("private"), error => error instanceof api.ApiError && error.status === 401 && error.requestId === "req-test"); } finally { globalThis.fetch = original; }
+});
+test("expired protected requests notify the session provider but login failures do not", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalWindow = globalThis.window;
+  const events = [];
+  globalThis.window = {
+    location: { hostname: "localhost" },
+    dispatchEvent: event => events.push(event.type),
+  };
+  globalThis.fetch = async () =>
+    new Response(JSON.stringify({ success: false, error: "Session expired." }), {
+      status: 401,
+    });
+  try {
+    await assert.rejects(api.getReport("private"));
+    assert.deepEqual(events, [api.SESSION_EXPIRED_EVENT]);
+    events.length = 0;
+    await assert.rejects(api.getSession());
+    assert.deepEqual(events, []);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+  }
 });
 test("provider outage rejects instead of returning a reassuring report", async () => {
   const original = globalThis.fetch;
@@ -47,4 +80,23 @@ test("account-free address checks drop private paths without contacting the API"
  assert.ok(result.reasons.length);
  assert.ok(!JSON.stringify(result).includes("secret"));
  assert.throws(()=>api.localAddress("file:///example.test"));
+});
+test("local API origin follows the dashboard loopback hostname for strict cookies", () => {
+  assert.equal(
+    api.apiOriginForBrowserHost("http://localhost:18080", "127.0.0.1"),
+    "http://127.0.0.1:18080",
+  );
+  assert.equal(
+    api.apiOriginForBrowserHost("http://127.0.0.1:18080", "localhost"),
+    "http://localhost:18080",
+  );
+});
+test("non-loopback API origins are not rewritten", () => {
+  assert.equal(
+    api.apiOriginForBrowserHost(
+      "https://api.example.test",
+      "dashboard.example.test",
+    ),
+    "https://api.example.test",
+  );
 });

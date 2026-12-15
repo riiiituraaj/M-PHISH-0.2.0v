@@ -25,6 +25,13 @@ function scalar(value: unknown): string {
 }
 function pageCollectionReason(report: Report): string | undefined {
   if (report.coverage?.page === "available") return undefined;
+  const acquisition = report.page_analysis?.acquisition;
+  if (acquisition && typeof acquisition === "object") {
+    const outcome = acquisition as Record<string, unknown>;
+    const message = typeof outcome.message === "string" ? outcome.message : "";
+    const detail = typeof outcome.detail === "string" ? ` (${outcome.detail})` : "";
+    if (message) return message + detail;
+  }
   const reason = report.page_analysis?.reason;
   if (typeof reason !== "string") return undefined;
   const explanations: Record<string, string> = {
@@ -32,17 +39,39 @@ function pageCollectionReason(report: Report): string | undefined {
     collector_unavailable: "The configured page collector could not be reached.",
     collector_timeout_or_failure:
       "The page collector timed out or could not complete this inspection.",
+    offline_mode: "Page acquisition is disabled in offline mode.",
+    dns_resolver_unavailable:
+      "The collector's DNS resolver is temporarily unavailable; the hostname was not determined to be nonexistent.",
+    dns_negative: "The configured resolver returned a name-not-found response.",
+    network_access_restricted:
+      "The live collection network policy denied this request.",
+    tls_failure: "A secure connection could not be validated.",
+    http_acquisition_failure:
+      "The target returned an HTTP response that could not be acquired.",
+    parsing_failure: "The acquired response could not be safely parsed.",
     collector_capacity: "The page collector is busy; try again shortly.",
     collector_output_limit: "The collector response exceeded its output limit.",
     response_size_limit: "The page response exceeded the inspection size limit.",
     redirect_limit: "The page redirected too many times to inspect safely.",
     TimeoutError: "The website did not respond within the inspection time limit.",
-    gaierror: "The website hostname did not resolve through DNS.",
+    gaierror:
+      "The collector's DNS resolver did not complete the lookup; the hostname was not determined to be nonexistent.",
     OSError: "A DNS, network, or TLS error prevented page collection.",
     ValueError: "The response was outside the collector's supported HTML limits.",
     TargetRejected: "The destination did not meet the public-network safety policy.",
   };
   return explanations[reason] || "Page collection was unavailable for this check.";
+}
+
+export function investigationStatus(report: Report): string {
+  if (report.status !== "COMPLETED") return report.status || "Waiting for a result";
+  if (report.trust?.state === "insufficient") {
+    return "Investigation processed — insufficient evidence";
+  }
+  if (report.trust?.state === "assessed" && report.coverage?.page === "available") {
+    return "Assessment complete";
+  }
+  return "Investigation processed — review evidence coverage";
 }
 function ObservationPanel({
   title,

@@ -1,50 +1,94 @@
 ﻿"use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { ApiError, getSession, signOut, User } from "../lib/api";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  ApiError,
+  getSession,
+  SESSION_EXPIRED_EVENT,
+  signOut,
+  User,
+} from "../lib/api";
 type Session = {
   user: User | null;
   loading: boolean;
   error: string;
-  refresh: () => Promise<void>;
+  refresh: () => Promise<User | null>;
   logout: () => Promise<void>;
 };
 const Context = createContext<Session>({
   user: null,
   loading: true,
   error: "",
-  refresh: async () => {},
+  refresh: async () => null,
   logout: async () => {},
 });
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  async function refresh() {
+  const requestVersion = useRef(0);
+  const refresh = useCallback(async () => {
+    const version = ++requestVersion.current;
     setLoading(true);
     setError("");
     try {
-      setUser((await getSession()).user);
+      const current = (await getSession()).user;
+      if (requestVersion.current !== version) return null;
+      setUser(current);
+      return current;
     } catch (e) {
+      if (requestVersion.current !== version) return null;
       setUser(null);
       if (!(e instanceof ApiError && e.status === 401))
         setError(e instanceof Error ? e.message : "Session unavailable.");
+      return null;
     } finally {
-      setLoading(false);
+      if (requestVersion.current === version) setLoading(false);
     }
-  }
-  async function logout() {
+  }, []);
+  const logout = useCallback(async () => {
+    const version = ++requestVersion.current;
+    setLoading(true);
+    setError("");
     try {
       await signOut();
-      setUser(null);
-      window.location.assign("/signin");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Sign out failed.");
+      if (requestVersion.current !== version) return;
+      if (!(e instanceof ApiError && e.status === 401)) {
+        setError(e instanceof Error ? e.message : "Sign out failed.");
+        setLoading(false);
+        return;
+      }
     }
-  }
+    if (requestVersion.current !== version) return;
+    setUser(null);
+    setLoading(false);
+    window.location.assign("/signin");
+  }, []);
   useEffect(() => {
     void refresh();
+    return () => {
+      requestVersion.current += 1;
+    };
+  }, [refresh]);
+  useEffect(() => {
+    function expireSession() {
+      requestVersion.current += 1;
+      setUser(null);
+      setError("");
+      setLoading(false);
+    }
+    window.addEventListener(SESSION_EXPIRED_EVENT, expireSession);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, expireSession);
   }, []);
   return (
     <Context.Provider value={{ user, loading, error, refresh, logout }}>
@@ -72,6 +116,13 @@ export function SessionControl() {
 }
 export function RequireSession({ children }: { children: React.ReactNode }) {
   const { user, loading, error, refresh } = useSession();
+  const pathname = usePathname();
+  const router = useRouter();
+  useEffect(() => {
+    if (!loading && !user && !error) {
+      router.replace(`/signin?next=${encodeURIComponent(pathname)}`);
+    }
+  }, [error, loading, pathname, router, user]);
   if (loading)
     return (
       <main>
@@ -82,14 +133,16 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
     return (
       <main>
         <section className="surface setting-card">
-          <h1>{error ? "Service unavailable" : "Sign in to continue"}</h1>
+          <h1>{error ? "Service unavailable" : "Redirecting to sign in…"}</h1>
           <p className="subtle">
             {error ||
               "Your investigations and preferences are private to your account."}
           </p>
-          <Link className="primary-action" href="/signin">
-            Sign in
-          </Link>
+          {error && (
+            <Link className="primary-action" href="/signin">
+              Sign in
+            </Link>
+          )}
           {error && <button onClick={() => void refresh()}>Retry</button>}
         </section>
       </main>

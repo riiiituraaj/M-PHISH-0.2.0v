@@ -1,9 +1,27 @@
+✔ missing model outputs remain unavailable rather than 0% (0.9949ms)
+✔ URL normalization rejects credential URLs and non-public input (0.7368ms)
+✔ authenticated reads include cookies and prevent caching (39.8688ms)
+✔ expired sessions preserve HTTP status and request correlation (0.817ms)
+✔ provider outage rejects instead of returning a reassuring report (1.5269ms)
+✔ explicit visual consent and pagination filters reach intended API routes (1.364ms)
+✔ account-free address checks drop private paths without contacting the API (0.4606ms)
+✔ opt-in receipt contains only approved fields and deterministic unsigned checksum (6.3961ms)
+✔ expired reports, demo and absent references cannot generate receipts (0.8696ms)
+(node:5544) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/M-PHISH-0.2.0v/M-PHISH-0.2.0v/web/lib/trust.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\D:\M-PHISH-0.2.0v\M-PHISH-0.2.0v\web\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the shared parser accepts the authoritative assessment unchanged (1.9777ms)
+✔ cross-target and mismatched assessment data are rejected (0.2927ms)
+✔ insufficient assessments never expose invented scores (0.2946ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 650.6373
 
-added 7 packages, and audited 8 packages in 1s
-
-found 0 vulnerabilities
-
-npm warn install-scripts 1 package had install scripts blocked because they are not covered by allowScripts:
-npm warn install-scripts   esbuild@0.25.12 (postinstall: node install.js)
-npm warn install-scripts
-npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm notice run m-phish-web@0.4.0 test
+npm notice run node --test tests/*.test.mjs

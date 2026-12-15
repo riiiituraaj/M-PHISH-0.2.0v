@@ -1,0 +1,25 @@
+# Overlay for the Linux staging host only. The collector remains fail-closed until
+# the host firewall verifier has produced a fresh, read-only attestation file.
+services:
+  worker:
+    environment:
+      DOMAIN_DNS_MODE: enabled
+      DOMAIN_DNS_RESOLVERS: "${COLLECTOR_DNS_1:?Set an approved public IPv4 DNS resolver},${COLLECTOR_DNS_2:?Set a second approved public IPv4 DNS resolver}"
+      DOMAIN_DNS_ATTESTATION: /run/mphish/collector-egress.json
+      DOMAIN_DNS_EGRESS_IP: 172.31.90.11
+    dns:
+      - "${COLLECTOR_DNS_1:?Set an approved public IPv4 DNS resolver}"
+      - "${COLLECTOR_DNS_2:?Set a second approved public IPv4 DNS resolver}"
+    volumes:
+      - "${COLLECTOR_EGRESS_ATTESTATION_FILE:?Run the Linux egress verifier first}:/run/mphish/collector-egress.json:ro"
+  collector:
+    environment:
+      COLLECTION_MODE: live
+      COLLECTOR_EGRESS_ATTESTATION: /run/mphish/collector-egress.json
+      COLLECTOR_EGRESS_IP: 172.31.90.10
+      COLLECTOR_DNS_SERVERS: "${COLLECTOR_DNS_1:?Set an approved public IPv4 DNS resolver},${COLLECTOR_DNS_2:?Set a second approved public IPv4 DNS resolver}"
+    dns:
+      - "${COLLECTOR_DNS_1:?Set an approved public IPv4 DNS resolver}"
+      - "${COLLECTOR_DNS_2:?Set a second approved public IPv4 DNS resolver}"
+    volumes:
+      - "${COLLECTOR_EGRESS_ATTESTATION_FILE:?Run the Linux egress verifier first}:/run/mphish/collector-egress.json:ro"

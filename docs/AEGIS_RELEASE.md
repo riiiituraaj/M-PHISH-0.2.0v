@@ -128,3 +128,27 @@ The evaluation command fails closed on a different digest. Independently review 
 **35. Classification.** Private development release 0.4.0. Implemented and verified within the local boundaries above. Production readiness is partially implemented.
 
 **36. Recommendation.** **GO for isolated internal evaluation. NO-GO for public deployment, connected store distribution or CNN-backed decisions.**
+
+## Current local container verification addendum · 14 December 2026
+
+The recovered `m-phish-docker-check` deployment was rechecked after the collector was found on a normal bridge network without an effective firewall. The local Compose configuration now places the collector alone on an internal IPv4-only network, with no default route, read-only root filesystem, all Linux capabilities dropped and `no-new-privileges`. API and worker containers share that internal network to reach the collector. Only those three containers were recreated without rebuilding; PostgreSQL and Redis volumes were not changed.
+
+Runtime verification is recorded in [hardening-check.json](../artifacts/verification/hardening-check.json). It confirmed the collector's internal network, disabled IPv6, absent default route and container hardening. API health and readiness returned HTTP 200 with database and queue available; the frontend returned HTTP 200; API and worker could reach the collector health endpoint. All seven containers remained running and all four existing persistent volumes remained present. No live page request was made.
+
+This verifies the collector's **local internal network and absence of a default IP route**, not the production Linux firewall or controlled outbound web access. Docker DNS forwarding was not tested. Public collection is intentionally unavailable in the local Compose stack. Production firewall enforcement, DNS behavior, allowed public egress and Linux staging remain unverified. The release classification therefore remains **NO-GO for public deployment**; the CNN also remains ineligible for risk decisions.
+
+## Phase II multimodal implementation addendum · 14 December 2026
+
+The repository now has a factual modality matrix in [MULTIMODAL_CAPABILITY_MATRIX.md](MULTIMODAL_CAPABILITY_MATRIX.md). Backend text and file-metadata assessment contracts return the shared `trust-1` shape and explicitly abstain instead of inventing a score. Local email, SMS, document and QR language-rule analysis remains advisory and does not verify sender identity. File metadata analysis reports executable/script metadata without claiming file-content scanning.
+
+The dashboard and extension share the same client parser and assessment contract. The parser rejects mismatched assessment or target IDs and suppresses stale or insufficient scores. Full verification passed: **184 Python/CNN tests, 12 web unit tests, web typecheck and production build, 19 extension unit tests, and extension local package/build**. The Docker loopback demo API completed eight synthetic scenarios: five returned insufficient evidence and three returned the actual bounded fixture Trust Score (identity mismatch 6/Critical Risk; privacy heavy 38/High Risk; suspicious login 38/High Risk). The evidence is recorded in [phase2/demo-evidence.json](../artifacts/phase2/demo-evidence.json).
+
+Remaining external blockers are unchanged: licensed temporal real-world data, CNN release gates, production Linux DNS and egress proof, authorized live staging, independent security review, hosted identities and publication approvals. The release verdict remains **NO-GO for public deployment**.
+
+## Live collection follow-up
+
+The collector now reports structured acquisition outcomes, including explicit offline mode, transient DNS resolver failure, name-not-found, network-policy denial, timeout, TLS, HTTP and parsing failures. The worker's DNS probe is bounded separately from HTML acquisition; successful public DNS observations remain in domain evidence when collection fails. The Trust domain and page modalities preserve the separate outcomes. Dashboard and extension copy now shows the acquisition reason, and a completed queue job is no longer presented as a complete assessment when evidence is insufficient or coverage is partial.
+
+Local Compose remains offline. Production has an offline default and a separate Linux-only live overlay. The overlay requires fresh host egress attestation; a firewall script allows only reviewed DNS and bounded HTTP(S) from the collector and DNS plus collector access from the worker. A Linux verifier checks actual blocked-egress counters and allowed controlled acquisition before creating a five-minute attestation. None of those Linux checks has been run from this Windows host. Do not enable the overlay or repeat the `hirist.com` investigation until the staging verifier succeeds.
+
+The current Windows Docker runtime still contains earlier images, and source changes have not been rebuilt into running containers. Host C: has approximately 2.4 GB free; no image build or cleanup was attempted. Browser registration/login/pairing/logout acceptance and source-to-runtime parity therefore remain unverified. The current assessment remains **NO-GO for public deployment**.

@@ -1,6 +1,7 @@
 // Shared by the dashboard and the extension. Score calculation stays in the worker/API.
 export type Trust = {
-  contract_version:"trust-1"; methodology:string; assessment_id:string; target:string;
+  contract_version:"trust-1"; methodology:string; input_type?: "website"|"email"|"sms"|"document"|"qr"|"file"|"browser_action";
+  assessment_id:string; target:string;
   scope:"quick"|"deep"; state:"assessed"|"pending"|"unavailable"|"stale"|"insufficient";
   score:number|null; classification:string; confidence:string; coverage:number;
   modalities:Record<string,{label:string;state:string;detail:string}>;

@@ -34,7 +34,14 @@ LABELS = {
     "communication": "Message or QR",
 }
 State = Literal[
-    "available", "unavailable", "pending", "not_applicable", "failed", "stale", "research_only"
+    "available",
+    "unavailable",
+    "pending",
+    "not_applicable",
+    "failed",
+    "partial",
+    "stale",
+    "research_only",
 ]
 
 
@@ -66,6 +73,9 @@ class Finding(StrictModel):
 class Trust(StrictModel):
     contract_version: Literal["trust-1"] = "trust-1"
     methodology: str = VERSION
+    input_type: Literal["website", "email", "sms", "document", "qr", "file", "browser_action"] = (
+        "website"
+    )
     assessment_id: str
     target: str
     scope: Literal["quick", "deep"]
@@ -152,6 +162,197 @@ def unavailable(iid, url, status, stamp):
     ).model_dump(mode="json")
 
 
+def text_assessment(input_type, text, assessment_id, now):
+    """Create an authoritative abstention contract for unstructured text inputs."""
+    import re
+    from urllib.parse import urlsplit
+
+    patterns = (
+        (
+            "pressure",
+            r"(?i)(act now|immediately|urgent|suspended|within 24 hours)",
+            "Pressure to act quickly",
+        ),
+        (
+            "credentials",
+            r"(?i)(verify.{0,20}(account|password)|one[- ]time code|otp|password)",
+            "Requests for account or credential details",
+        ),
+        (
+            "payment",
+            r"(?i)(wire transfer|gift card|crypto|pay now|payment)",
+            "Payment or transfer request",
+        ),
+        (
+            "security_warning",
+            r"(?i)(virus detected|security alert|device.{0,15}infected)",
+            "Security-warning language",
+        ),
+    )
+    signals = [label for _, pattern, label in patterns if re.search(pattern, text)]
+    origins = []
+    for raw in re.findall(r"https?://[^\s<>\"']+", text, re.IGNORECASE):
+        candidate = raw.rstrip(".,;!?)]")
+        try:
+            parsed = urlsplit(candidate)
+            if (
+                parsed.hostname
+                and "." in parsed.hostname
+                and not parsed.username
+                and not parsed.password
+            ):
+                origin = f"{parsed.scheme.lower()}://{parsed.hostname.lower()}"
+                if parsed.port:
+                    origin += f":{parsed.port}"
+                if origin not in origins:
+                    origins.append(origin)
+        except ValueError:
+            continue
+        if len(origins) >= 8:
+            break
+
+    expiry = now + timedelta(minutes=5)
+    findings = []
+    for index, signal in enumerate(signals):
+        findings.append(
+            Finding(
+                id=f"communication-{index}-{signal.lower().replace(' ', '-')}",
+                modality="communication",
+                source="local_text_rules",
+                observation=signal,
+                explanation="This language pattern is advisory; it does not identify the sender or verify a URL.",
+                group="language",
+                direction="context",
+                reliability="derived",
+                confidence="limited",
+                observed_at=now,
+                expires_at=expiry,
+                verification="rule",
+                proposed_points=0,
+                points=0,
+            )
+        )
+    modalities = {
+        key: Modality(
+            label=value,
+            state="not_applicable" if key != "communication" else "available",
+            detail="No source received.",
+        )
+        for key, value in LABELS.items()
+    }
+    modalities["communication"] = Modality(
+        label=LABELS["communication"],
+        state="available",
+        detail=f"{input_type.upper()} text rules completed locally. No content was stored.",
+    )
+    rationale = (
+        "No supervised communication model was used. The text rules identify advisory patterns only."
+        if signals
+        else "No matching language rules were found. The sender and intent remain unknown."
+    )
+    return Trust(
+        assessment_id=assessment_id,
+        input_type=input_type,
+        scope="quick",
+        target=origins[0] if len(origins) == 1 else f"{input_type}://text",
+        state="insufficient",
+        score=None,
+        classification="Insufficient Evidence",
+        confidence="Limited",
+        coverage=100 if signals or origins else 25,
+        modalities=modalities,
+        findings=findings,
+        principal_findings=[
+            f["observation"] for f in [finding.model_dump() for finding in findings[:3]]
+        ],
+        critical_actions=[],
+        model_versions={},
+        observed_at=now,
+        expires_at=expiry,
+        rationale=rationale,
+        recommendation="Verify the sender independently and review any link with a website check.",
+    ).model_dump(mode="json")
+
+
+def file_metadata_assessment(file_name, mime_type, size_bytes, sha256, assessment_id, now):
+    """Create an authoritative abstention contract for download metadata only."""
+    suffix = "." + file_name.rsplit(".", 1)[-1].lower() if "." in file_name else ""
+    risky = suffix in {
+        ".exe",
+        ".msi",
+        ".bat",
+        ".cmd",
+        ".ps1",
+        ".vbs",
+        ".js",
+        ".scr",
+        ".pif",
+        ".iso",
+        ".apk",
+        ".dll",
+        ".hta",
+        ".wsf",
+        ".cpl",
+    }
+    archive = suffix in {".zip", ".rar", ".7z", ".tar", ".gz"}
+    expiry = now + timedelta(minutes=5)
+    findings = []
+    if risky:
+        findings.append(
+            Finding(
+                id="download-executable-metadata",
+                modality="download",
+                source="file_metadata",
+                observation=f"Executable or script metadata: {suffix}",
+                explanation="The filename and declared type indicate executable content. File bytes were not scanned.",
+                group="software",
+                direction="risk",
+                reliability="derived",
+                confidence="moderate",
+                observed_at=now,
+                expires_at=expiry,
+                verification="metadata",
+                proposed_points=0,
+                points=0,
+            )
+        )
+    modalities = {
+        key: Modality(
+            label=value,
+            state="available" if key == "download" else "not_applicable",
+            detail="Filename, type and size metadata were reviewed."
+            if key == "download"
+            else "No source received.",
+        )
+        for key, value in LABELS.items()
+    }
+    principal = [finding.observation for finding in findings]
+    if archive and not findings:
+        principal.append("Archive metadata observed")
+    if not principal:
+        principal.append("No risky executable metadata observed")
+    return Trust(
+        assessment_id=assessment_id,
+        input_type="file",
+        scope="quick",
+        target="file://metadata",
+        state="insufficient",
+        score=None,
+        classification="Insufficient Evidence",
+        confidence="Limited",
+        coverage=100 if risky or archive else 25,
+        modalities=modalities,
+        findings=findings,
+        principal_findings=principal,
+        critical_actions=[],
+        model_versions={},
+        observed_at=now,
+        expires_at=expiry,
+        rationale="File metadata does not establish malicious or benign file contents. No bytes were requested or retained.",
+        recommendation="Obtain the file from a trusted source and scan it with independently maintained security tools.",
+    ).model_dump(mode="json")
+
+
 def current(report, now):
     """Project freshness at read time. Preserve original score for historical comparison."""
     trust = report.get("trust")
@@ -207,8 +408,13 @@ def fuse(report, scope="deep"):
     )
     check(
         "domain",
-        dns or domain.get("age_days") is not None,
-        "DNS or registration. Ownership remains unverified.",
+        "available"
+        if dns or domain.get("age_days") is not None
+        else "unavailable"
+        if domain.get("reason") == "offline_mode"
+        else "failed",
+        "DNS or registration. "
+        + str(domain.get("reason") or "Ownership remains unverified.").replace("_", " "),
     )
     check(
         "transport",
@@ -217,20 +423,29 @@ def fuse(report, scope="deep"):
         ),
         "Scheme and available transport observations. Encryption cannot establish identity.",
     )
+    acquisition = page.get("acquisition", {})
     page_state = (
         "available"
         if observed
+        else "partial"
+        if page.get("availability") == "partial"
         else "failed"
-        if page.get("reason")
+        if acquisition.get("status")
         in {
-            "collector_timeout_or_failure",
-            "collector_unavailable",
-            "TimeoutError",
-            "SSLCertVerificationError",
+            "collector_service_unavailable",
+            "dns_resolver_unavailable",
+            "dns_negative",
+            "network_access_restricted",
+            "connection_timeout",
+            "tls_failure",
+            "target_rejected",
+            "http_acquisition_failure",
+            "parsing_failure",
         }
         else "unavailable"
     )
-    check("dom", page_state, "Passive public HTML only. Browser field counts alone are incomplete.")
+    page_detail = acquisition.get("message", "Passive public HTML only.")
+    check("dom", page_state, page_detail)
     check(
         "visual",
         visual.get("availability") == "available",
@@ -245,7 +460,19 @@ def fuse(report, scope="deep"):
     check(
         "intelligence", intel["state"], "Authorized local snapshots only. No match gives no credit."
     )
-    check("identity", page_state, "Limited service catalogue. Provider authorization is unknown.")
+    identity_state = identity.get("availability")
+    check(
+        "identity",
+        "available"
+        if identity_state == "available"
+        else "partial"
+        if identity_state == "partial"
+        else "failed",
+        identity.get(
+            "explanation",
+            "Limited service catalogue. Provider authorization is unknown.",
+        ),
+    )
     check("navigation", "redirect_chain" in page, "Only completed, checked HTTP redirects.")
     check("download", page_state, "Link metadata only. File bytes are never fetched.")
     check("communication", "not_applicable", "Website assessment.")

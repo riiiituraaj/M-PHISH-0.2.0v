@@ -1,0 +1,13 @@
+[Unit]
+Description=Verify M-PHISH live collection egress
+Requires=docker.service
+Requires=mphish-collector-firewall.service
+After=docker.service mphish-collector-firewall.service network-online.target systemd-tmpfiles-setup.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/mphish/live-attestation.env
+ExecStart=/usr/local/sbin/mphish-refresh-egress-attestation
+TimeoutStartSec=90
